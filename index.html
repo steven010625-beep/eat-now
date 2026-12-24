@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="吃什麼">
+<meta name="theme-color" content="#f6f3ee">
+<title>現在吃什麼</title>
+<style>
+:root{
+  --bg:#f6f3ee;--card:#fff;--ink:#1f1d1a;--sub:#6f6a63;--line:#e6e0d7;
+  --accent:#d2552d;--accent-soft:#fbe9e2;--ok:#2f7d4f;--warn:#c27c0e;--warn-soft:#fdf1dc;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#171614;--card:#22201d;--ink:#f1ede7;--sub:#a59e94;--line:#36322d;
+    --accent:#f07a50;--accent-soft:#3a2720;--ok:#6cc08f;--warn:#f0b34a;--warn-soft:#3a2f1c;}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-text-size-adjust:100%}
+body{padding:0 16px calc(90px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+h1 .clock{font-size:14px;font-weight:500;color:var(--sub);margin-left:auto}
+.seg{display:flex;background:var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;padding:8px 6px;border-radius:8px;font-size:15px;color:var(--ink)}
+.seg button.on{background:var(--card);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.timerow{display:flex;gap:8px;margin-top:8px;align-items:center}
+.timerow input{flex:1;font-size:16px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:0}
+.hidden{display:none!important}
+.cat{margin:18px 0 6px;font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.05em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+.card .main{flex:1;min-width:0}
+.card .name{font-size:16px;font-weight:600;line-height:1.3}
+.card .items{font-size:12.5px;color:var(--sub);margin-top:3px;line-height:1.4;white-space:pre-wrap}
+.card .items.empty{opacity:.6}
+.card .meta{font-size:12px;color:var(--sub);margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.badge{font-size:12px;padding:2px 7px;border-radius:99px;font-weight:600;white-space:nowrap}
+.b-open{background:#e3f3e9;color:var(--ok)}
+.b-close{background:var(--warn-soft);color:var(--warn)}
+.b-soon{background:var(--line);color:var(--sub)}
+.b-shut{background:var(--line);color:var(--sub);font-weight:500}
+@media (prefers-color-scheme: dark){.b-open{background:#1f3328}}
+.card.soon{filter:grayscale(1);opacity:.55}
+.iconbtn{border:0;background:transparent;font-size:22px;line-height:1;padding:2px 4px;color:var(--sub)}
+.star.on{color:#e2a400}
+.empty-msg{color:var(--sub);text-align:center;padding:40px 10px;font-size:15px}
+.bar{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 12px;border-radius:10px;font-size:15px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.danger{color:#c0392b}
+.hint{font-size:12.5px;color:var(--sub);margin:4px 0 8px;line-height:1.5}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;border:0;background:transparent;padding:10px 0 9px;font-size:13px;color:var(--sub)}
+nav button b{display:block;font-size:20px;font-weight:400}
+nav button.on{color:var(--accent);font-weight:700}
+dialog{border:0;border-radius:14px;padding:0;width:min(520px,calc(100vw - 24px));max-height:88vh;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:16px}
+.dlg h2{margin:0 0 10px;font-size:18px}
+.dlg label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+.dlg input,.dlg textarea,.dlg select{width:100%;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-family:inherit}
+.dlg textarea{min-height:64px}
+.hours{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center}
+.hours span{font-size:14px}
+.dlg .row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.dlg .row .btn{flex:1}
+.note{font-size:12px;color:var(--warn);margin-top:6px}
+a.maplink{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>🍜 現在吃什麼 <span class="clock" id="clock"></span></h1>
+  <div class="seg" id="modeSeg">
+    <button data-mode="now" class="on">現在時間</button>
+    <button data-mode="set">設定時間</button>
+  </div>
+  <div class="timerow hidden" id="timeRow">
+    <input type="datetime-local" id="timeInput">
+    <button class="btn" id="timeNow">回到現在</button>
+  </div>
+</header>
+
+<main id="pageOpen"></main>
+
+<main id="pageDist" class="hidden">
+  <div class="bar">
+    <button class="btn primary" id="locBtn">📍 按距離排列</button>
+    <button class="btn" id="addBtn">＋ 新增店家</button>
+  </div>
+  <div class="hint" id="locHint">點星星 ☆ 加入「喜歡的店」：喜歡的店在一小時內要開門時，會在「能吃的店」用灰色先顯示。點店名可以修改分類、品項、營業時間。</div>
+  <div id="distList"></div>
+  <div class="bar" style="margin-top:24px">
+    <button class="btn" id="exportBtn">匯出備份</button>
+    <button class="btn" id="importBtn">匯入備份</button>
+    <button class="btn danger" id="resetBtn">還原預設資料</button>
+  </div>
+  <div class="hint">修改的內容存在這支手機的瀏覽器裡。換手機或清除瀏覽資料前，先按「匯出備份」。</div>
+</main>
+
+<nav>
+  <button data-page="open" class="on"><b>🍱</b>能吃的店</button>
+  <button data-page="dist"><b>📍</b>全部店家</button>
+</nav>
+
+<dialog id="dlg"><form method="dialog" class="dlg" id="editForm">
+  <h2 id="dlgTitle">修改店家</h2>
+  <label>店名</label><input id="fName" required>
+  <label>分類</label><input id="fCat" list="catList" placeholder="例如：麵食"><datalist id="catList"></datalist>
+  <label>我要吃的品項（顯示成小字）</label><textarea id="fItems" placeholder="例如：乾麵加蛋、餛飩湯"></textarea>
+  <label>營業時間（例如 11:00-14:00, 17:00-20:30；公休寫「休息」；過午夜寫 17:00-01:30）</label>
+  <div class="hours" id="fHours"></div>
+  <div class="note" id="fNote"></div>
+  <label>Google 地圖連結（可留空）</label><input id="fMap" placeholder="https://maps.app.goo.gl/...">
+  <div class="row">
+    <button class="btn danger" value="delete" id="delBtn">刪除</button>
+    <button class="btn" value="cancel" formnovalidate>取消</button>
+    <button class="btn primary" value="save">儲存</button>
+  </div>
+</form></dialog>
+<input type="file" id="importFile" accept="application/json,.json" class="hidden">
+
+<script>
+const KEY='eatnow-v1';
+const DAYS=['日','一','二','三','四','五','六'];
+const CAT_ORDER=['早餐','飯類便當','麵食','小吃','異國料理','速食','火鍋麻辣','健康餐','甜點','宵夜'];
+let state={stores:[],favs:[]};
+let mode='now', page='open', myPos=null, editingId=null;
+
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.stores)return s}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+
+// "11:00-14:00, 17:00-01:30" -> [[660,840],[1020,1530]]
+function parseHours(t){
+  t=(t||'').trim(); if(!t||/休/.test(t))return [];
+  if(/24\s*小時/.test(t))return [[0,1440]];
+  const out=[];
+  for(const part of t.split(/[,，、;]/)){
+    const m=part.match(/(\d{1,2})[:：](\d{2})\s*[-–~～到至]\s*(\d{1,2})[:：](\d{2})/);
+    if(!m)continue;
+    const a=+m[1]*60+ +m[2]; let b=+m[3]*60+ +m[4];
+    if(b<=a)b+=1440;
+    out.push([a,b]);
+  }
+  return out;
+}
+function fmt(min){return min>=60?`${Math.floor(min/60)} 小時${min%60?` ${min%60} 分`:''}`:`${min} 分鐘`}
+function hm(x){x=((x%1440)+1440)%1440;return `${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`}
+
+// status at date d: {open, closeIn, openIn, nextOpen}
+function status(s,d){
+  const wd=d.getDay(), m=d.getHours()*60+d.getMinutes();
+  const today=parseHours(s.hours[wd]), yest=parseHours(s.hours[(wd+6)%7]), tom=parseHours(s.hours[(wd+1)%7]);
+  for(const [a,b] of today) if(m>=a&&m<b) return {open:true,closeIn:b-m,until:b};
+  for(const [a,b] of yest) if(b>1440&&m<b-1440) return {open:true,closeIn:b-1440-m,until:b-1440};
+  let openIn=null;
+  for(const [a] of today) if(a>m&&(openIn===null||a-m<openIn))openIn=a-m;
+  if(openIn===null) for(const [a] of tom){const x=a+1440-m;if(openIn===null||x<openIn)openIn=x}
+  return {open:false,openIn};
+}
+function curDate(){
+  if(mode==='set'){const v=document.getElementById('timeInput').value;if(v)return new Date(v)}
+  return new Date();
+}
+function catSort(a,b){const ia=CAT_ORDER.indexOf(a),ib=CAT_ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b,'zh-Hant')}
+function esc(t){return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function distKm(s){
+  if(!myPos||s.lat==null)return null;
+  const R=6371,r=x=>x*Math.PI/180,dl=r(s.lat-myPos.lat),dg=r(s.lng-myPos.lng);
+  const h=Math.sin(dl/2)**2+Math.cos(r(myPos.lat))*Math.cos(r(s.lat))*Math.sin(dg/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function distText(s){const k=distKm(s);if(k==null)return '';return k<1?`${Math.round(k*1000)} m`:`${k.toFixed(1)} km`}
+function mapUrl(s){return s.map||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name)}`}
+
+function card(s,st,{soon=false,showStar=false}={}){
+  const fav=state.favs.includes(s.id);
+  let badge='';
+  if(st.open) badge=st.closeIn<=30?`<span class="badge b-close">⚠️ 再 ${st.closeIn} 分鐘打烊</span>`:`<span class="badge b-open">營業中・到 ${hm(st.until)}</span>`;
+  else if(soon) badge=`<span class="badge b-soon">再 ${fmt(st.openIn)}就開了</span>`;
+  else badge=`<span class="badge b-shut">${st.openIn!=null&&st.openIn<1440?`休息中・${fmt(st.openIn)}後開`:'休息中'}</span>`;
+  const dt=distText(s);
+  return `<div class="card${soon?' soon':''}" data-id="${s.id}">
+    <div class="main" data-edit="${s.id}">
+      <div class="name">${esc(s.name)}</div>
+      <div class="items${s.items?'':' empty'}">${s.items?esc(s.items):'（點這裡設定要吃的品項）'}</div>
+      <div class="meta">${badge}${showStar?`<span>${esc(s.cat)}</span>`:''}${dt?`<span>📍 ${dt}</span>`:''}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+      <button class="iconbtn star${fav?' on':''}" data-star="${s.id}" aria-label="喜歡">${fav?'★':'☆'}</button>
+      <a class="iconbtn maplink" href="${esc(mapUrl(s))}" target="_blank" rel="noopener" aria-label="地圖">🗺️</a>
+    </div>
+  </div>`;
+}
+
+function renderOpen(){
+  const d=curDate(), groups={};
+  for(const s of state.stores){
+    const st=status(s,d);
+    const soon=!st.open&&state.favs.includes(s.id)&&st.openIn!=null&&st.openIn<=60;
+    if(!st.open&&!soon)continue;
+    (groups[s.cat||'未分類']??=[]).push({s,st,soon});
+  }
+  const cats=Object.keys(groups).sort(catSort);
+  let h='';
+  for(const c of cats){
+    const list=groups[c].sort((x,y)=>(x.soon-y.soon)||((distKm(x.s)??0)-(distKm(y.s)??0)));
+    h+=`<div class="cat">${esc(c)}（${list.filter(x=>!x.soon).length}）</div>`+list.map(x=>card(x.s,x.st,{soon:x.soon})).join('');
+  }
+  document.getElementById('pageOpen').innerHTML=h||`<div class="empty-msg">週${DAYS[d.getDay()]} ${hm(d.getHours()*60+d.getMinutes())} 沒有店家營業 😴</div>`;
+}
+function renderDist(){
+  const d=curDate();
+  let list=[...state.stores];
+  if(myPos) list.sort((a,b)=>(distKm(a)??1e9)-(distKm(b)??1e9));
+  else list.sort((a,b)=>catSort(a.cat||'',b.cat||'')||a.name.localeCompare(b.name,'zh-Hant'));
+  document.getElementById('distList').innerHTML=list.map(s=>card(s,status(s,d),{showStar:true})).join('');
+}
+function render(){
+  const d=curDate();
+  document.getElementById('clock').textContent=`週${DAYS[d.getDay()]} ${hm(d.getHours()*60+d.getMinutes())}`;
+  renderOpen(); renderDist();
+}
+
+// ---- events
+document.getElementById('modeSeg').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  mode=b.dataset.mode;
+  document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.toggle('on',x===b));
+  document.getElementById('timeRow').classList.toggle('hidden',mode!=='set');
+  if(mode==='set'&&!document.getElementById('timeInput').value) setInputNow();
+  render();
+};
+function setInputNow(){const n=new Date();n.setMinutes(n.getMinutes()-n.getTimezoneOffset());document.getElementById('timeInput').value=n.toISOString().slice(0,16)}
+document.getElementById('timeInput').oninput=render;
+document.getElementById('timeNow').onclick=()=>{setInputNow();render()};
+document.querySelector('nav').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;page=b.dataset.page;
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.getElementById('pageOpen').classList.toggle('hidden',page!=='open');
+  document.getElementById('pageDist').classList.toggle('hidden',page!=='dist');
+  window.scrollTo(0,0);
+};
+document.body.addEventListener('click',e=>{
+  const star=e.target.closest('[data-star]');
+  if(star){const id=star.dataset.star;const i=state.favs.indexOf(id);i<0?state.favs.push(id):state.favs.splice(i,1);save();render();return}
+  const ed=e.target.closest('[data-edit]');
+  if(ed)openEdit(ed.dataset.edit);
+});
+document.getElementById('locBtn').onclick=()=>{
+  const hint=document.getElementById('locHint');
+  if(!navigator.geolocation){hint.textContent='這個瀏覽器不能取得位置。';return}
+  hint.textContent='正在取得位置…';
+  navigator.geolocation.getCurrentPosition(p=>{
+    myPos={lat:p.coords.latitude,lng:p.coords.longitude};
+    hint.textContent='已按距離由近到遠排列（點 ☆ 加入喜歡的店）。';render();
+  },err=>{hint.textContent='取得位置失敗：請到 設定 → Safari → 位置 允許，或再按一次。'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+};
+
+// ---- edit dialog
+const dlg=document.getElementById('dlg');
+function openEdit(id){
+  editingId=id;
+  const s=id?state.stores.find(x=>x.id===id):{name:'',cat:'',items:'',hours:Array(7).fill(''),map:'',note:''};
+  document.getElementById('dlgTitle').textContent=id?'修改店家':'新增店家';
+  document.getElementById('fName').value=s.name;
+  document.getElementById('fCat').value=s.cat||'';
+  document.getElementById('fItems').value=s.items||'';
+  document.getElementById('fMap').value=s.map||'';
+  document.getElementById('fNote').textContent=s.note?('⚠️ '+s.note):'';
+  document.getElementById('delBtn').classList.toggle('hidden',!id);
+  const cats=[...new Set([...CAT_ORDER,...state.stores.map(x=>x.cat).filter(Boolean)])];
+  document.getElementById('catList').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');
+  const order=[1,2,3,4,5,6,0];
+  document.getElementById('fHours').innerHTML=order.map(i=>`<span>週${DAYS[i]}</span><input data-day="${i}" value="${esc(s.hours[i])}">`).join('');
+  dlg.showModal();
+}
+dlg.addEventListener('close',()=>{
+  const v=dlg.returnValue;
+  if(v==='delete'&&editingId){
+    if(confirm('確定刪除這家店？')){state.stores=state.stores.filter(x=>x.id!==editingId);state.favs=state.favs.filter(x=>x!==editingId)}
+  }else if(v==='save'){
+    const hours=Array(7).fill('');
+    document.querySelectorAll('#fHours input').forEach(x=>hours[+x.dataset.day]=x.value.trim());
+    const data={name:document.getElementById('fName').value.trim(),cat:document.getElementById('fCat').value.trim()||'未分類',
+      items:document.getElementById('fItems').value.trim(),map:document.getElementById('fMap').value.trim(),hours,note:''};
+    if(editingId){Object.assign(state.stores.find(x=>x.id===editingId),data)}
+    else state.stores.push({id:'u'+Date.now(),lat:null,lng:null,...data});
+  }else return;
+  save();render();
+});
+document.getElementById('addBtn').onclick=()=>openEdit(null);
+
+// ---- backup
+document.getElementById('exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(state,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`吃什麼備份-${new Date().toISOString().slice(0,10)}.json`;a.click();
+};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const s=JSON.parse(await f.text());if(!s.stores)throw 0;state=s;save();render();alert('已匯入')}catch(err){alert('檔案格式不對')}
+};
+document.getElementById('resetBtn').onclick=async()=>{
+  if(!confirm('會清掉你改過的分類、品項、喜歡的店，確定還原？'))return;
+  state={stores:await fetchDefault(),favs:[]};save();render();
+};
+async function fetchDefault(){const r=await fetch('stores.json?'+Date.now());return r.json()}
+
+(async()=>{
+  state=load()||{stores:await fetchDefault(),favs:[]};
+  render();
+  setInterval(()=>{if(mode==='now')render()},30000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+})();
+</script>
+</body>
+</html>

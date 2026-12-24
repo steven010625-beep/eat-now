@@ -1,0 +1,702 @@
+[
+ {
+  "id": "s0",
+  "name": "友福小吃店",
+  "cat": "飯類便當",
+  "items": "",
+  "lat": 25.03947,
+  "lng": 121.287905,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%8F%8B%E7%A6%8F%E5%B0%8F%E5%90%83%E5%BA%97&query_place_id=ChIJ-bKGgP4faDQRecsVzoVGMPY",
+  "ftid": "0x34681ffe8086b2f9:0xf6304685ce15cb79",
+  "hours": [
+   "11:00-14:00, 17:00-20:30",
+   "11:00-14:00, 17:00-20:30",
+   "11:00-14:00, 17:00-20:30",
+   "11:00-14:00, 17:00-20:30",
+   "11:00-14:00, 17:00-20:30",
+   "11:00-14:00, 17:00-20:30",
+   "11:00-14:00, 17:00-20:30"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s1",
+  "name": "來來精緻飯麵館",
+  "cat": "飯類便當",
+  "items": "",
+  "lat": 25.040495,
+  "lng": 121.288611,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E4%BE%86%E4%BE%86%E7%B2%BE%E7%B7%BB%E9%A3%AF%E9%BA%B5%E9%A4%A8&query_place_id=ChIJhbX6ZnAfaDQRfPhx8FZMLTI",
+  "ftid": "0x34681f7066fab585:0x322d4c56f071f87c",
+  "hours": [
+   "11:30-21:00",
+   "11:30-21:00",
+   "11:30-21:00",
+   "11:30-21:00",
+   "休息",
+   "11:30-21:00",
+   "11:30-21:00"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s2",
+  "name": "三姊妹海苔飯捲&營養三明治",
+  "cat": "小吃",
+  "items": "",
+  "lat": 25.039689,
+  "lng": 121.289171,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E4%B8%89%E5%A7%8A%E5%A6%B9%E6%B5%B7%E8%8B%94%E9%A3%AF%E6%8D%B2%26%E7%87%9F%E9%A4%8A%E4%B8%89%E6%98%8E%E6%B2%BB&query_place_id=ChIJWbfo79wfaDQR65xwo1xFL2c",
+  "ftid": "0x34681fdcefe8b759:0x672f455ca3709ceb",
+  "hours": [
+   "休息",
+   "11:30-13:30, 16:30-19:30",
+   "11:30-13:30, 16:30-19:30",
+   "11:30-13:30, 16:30-19:30",
+   "11:30-13:30, 16:30-19:30",
+   "11:30-13:30, 16:30-19:30",
+   "休息"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s3",
+  "name": "一燔炸雞/咖哩飯（南崁店）",
+  "cat": "異國料理",
+  "items": "",
+  "lat": 25.040247,
+  "lng": 121.290174,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E4%B8%80%E7%87%94%E7%82%B8%E9%9B%9E/%E5%92%96%E5%93%A9%E9%A3%AF%EF%BC%88%E5%8D%97%E5%B4%81%E5%BA%97%EF%BC%89&query_place_id=ChIJZ7_HPvQfaDQReFlsGPD9zfI",
+  "ftid": "0x34681ff43ec7bf67:0xf2cdfdf0186c5978",
+  "hours": [
+   "11:00-14:00, 16:00-20:00",
+   "11:00-14:00, 16:00-20:00",
+   "11:00-14:00, 16:00-20:00",
+   "11:00-14:00, 16:00-20:00",
+   "11:00-14:00, 16:00-20:00",
+   "11:00-14:00, 16:00-20:00",
+   "11:00-14:00, 16:00-20:00"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s4",
+  "name": "三隻鳥焗烤義大利麵",
+  "cat": "異國料理",
+  "items": "",
+  "lat": 25.0395,
+  "lng": 121.290224,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E4%B8%89%E9%9A%BB%E9%B3%A5%E7%84%97%E7%83%A4%E7%BE%A9%E5%A4%A7%E5%88%A9%E9%BA%B5&query_place_id=ChIJBWFbGN0faDQRrEA5YqqHCVg",
+  "ftid": "0x34681fdd185b6105:0x580987aa623940ac",
+  "hours": [
+   "休息",
+   "休息",
+   "11:00-14:00, 16:30-20:30",
+   "11:00-14:00, 16:30-20:30",
+   "11:00-14:00, 16:30-20:30",
+   "11:00-14:00, 16:30-20:30",
+   "11:00-14:00, 16:30-20:30"
+  ],
+  "note": "Google 顯示的是本週節日特殊時間，部分天數已用平日時間推估，請確認"
+ },
+ {
+  "id": "s5",
+  "name": "優吐 輕食·早餐",
+  "cat": "早餐",
+  "items": "",
+  "lat": 25.041122,
+  "lng": 121.292151,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%84%AA%E5%90%90%20%E8%BC%95%E9%A3%9F%C2%B7%E6%97%A9%E9%A4%90&query_place_id=ChIJUfXj7NsfaDQRKCzsELoCAxs",
+  "ftid": "0x34681fdbece3f551:0x1b0302ba10ec2c28",
+  "hours": [
+   "05:30-12:00",
+   "05:30-12:00",
+   "05:30-12:00",
+   "05:30-12:00",
+   "05:30-12:00",
+   "05:30-12:00",
+   "05:30-12:00"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s6",
+  "name": "嘉義火雞肉飯",
+  "cat": "飯類便當",
+  "items": "",
+  "lat": 25.044205,
+  "lng": 121.291025,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%98%89%E7%BE%A9%E7%81%AB%E9%9B%9E%E8%82%89%E9%A3%AF&query_place_id=ChIJgUmwy94faDQR2Pr2siEz-5Q",
+  "ftid": "0x34681fdecbb04981:0x94fb3321b2f6fad8",
+  "hours": [
+   "休息",
+   "10:30-20:30",
+   "10:30-20:30",
+   "10:30-20:30",
+   "10:30-20:30",
+   "10:30-20:30",
+   "10:30-20:30"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s7",
+  "name": "許家 肉圓.甜不辣",
+  "cat": "小吃",
+  "items": "",
+  "lat": 25.048313,
+  "lng": 121.287771,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E8%A8%B1%E5%AE%B6%20%E8%82%89%E5%9C%93.%E7%94%9C%E4%B8%8D%E8%BE%A3&query_place_id=ChIJ39aaht8faDQRULVjdNG-IyU",
+  "ftid": "0x34681fdf869ad6df:0x2523bed17463b550",
+  "hours": [
+   "休息",
+   "10:30-18:00",
+   "10:30-18:00",
+   "10:30-18:00",
+   "10:30-18:00",
+   "10:30-18:00",
+   "10:30-18:00"
+  ],
+  "note": "Google 顯示的是本週節日特殊時間，部分天數已用平日時間推估，請確認"
+ },
+ {
+  "id": "s8",
+  "name": "點一碗銷魂鴨肉飯南崁店",
+  "cat": "飯類便當",
+  "items": "",
+  "lat": 25.059716,
+  "lng": 121.296716,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E9%BB%9E%E4%B8%80%E7%A2%97%E9%8A%B7%E9%AD%82%E9%B4%A8%E8%82%89%E9%A3%AF%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJr2th2h-hQjQR_9ZOqKCIT4o",
+  "ftid": "0x3442a11fda616baf:0x8a4f88a0a84ed6ff",
+  "hours": [
+   "10:30-14:00, 16:30-20:00",
+   "10:30-14:00, 16:30-20:00",
+   "10:30-14:00, 16:30-20:00",
+   "10:30-14:00, 16:30-20:00",
+   "10:30-14:00, 16:30-20:00",
+   "10:30-14:00, 16:30-20:00",
+   "10:30-14:00, 16:30-20:00"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s9",
+  "name": "家香小館",
+  "cat": "飯類便當",
+  "items": "",
+  "lat": 25.054664,
+  "lng": 121.294457,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%AE%B6%E9%A6%99%E5%B0%8F%E9%A4%A8&query_place_id=ChIJZaDEf3CgQjQR411MkKcKlog",
+  "ftid": "0x3442a0707fc4a065:0x88960aa7904c5de3",
+  "hours": [
+   "休息",
+   "11:00-20:30",
+   "11:00-20:30",
+   "11:00-20:30",
+   "11:00-20:30",
+   "11:00-20:30",
+   "11:00-20:30"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s10",
+  "name": "全記德清粥小菜",
+  "cat": "宵夜",
+  "items": "",
+  "lat": 25.050808,
+  "lng": 121.290213,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%85%A8%E8%A8%98%E5%BE%B7%E6%B8%85%E7%B2%A5%E5%B0%8F%E8%8F%9C&query_place_id=ChIJce1RM3SgQjQRkkCF64cyHME",
+  "ftid": "0x3442a0743351ed71:0xc11c3287eb854092",
+  "hours": [
+   "休息",
+   "17:00-01:30",
+   "17:00-01:30",
+   "17:00-01:30",
+   "17:00-01:30",
+   "17:00-01:30",
+   "17:00-24:00"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s11",
+  "name": "蔡家意麵便當",
+  "cat": "麵食",
+  "items": "",
+  "lat": 25.050487,
+  "lng": 121.290915,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E8%94%A1%E5%AE%B6%E6%84%8F%E9%BA%B5%E4%BE%BF%E7%95%B6&query_place_id=ChIJSyRi1HWgQjQRNyuVY4JF8Fc",
+  "ftid": "0x3442a075d462244b:0x57f0458263952b37",
+  "hours": [
+   "休息",
+   "11:00-20:00",
+   "11:00-20:00",
+   "11:00-20:00",
+   "11:00-20:00",
+   "11:00-20:00",
+   "休息"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s12",
+  "name": "上鼎雞腿大王",
+  "cat": "飯類便當",
+  "items": "",
+  "lat": 25.050486,
+  "lng": 121.29176,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E4%B8%8A%E9%BC%8E%E9%9B%9E%E8%85%BF%E5%A4%A7%E7%8E%8B&query_place_id=ChIJRxswEMyhQjQRTqcIuVpQCaI",
+  "ftid": "0x3442a1cc10301b47:0xa209505ab908a74e",
+  "hours": [
+   "休息",
+   "09:40-13:30, 16:00-19:30",
+   "09:30-13:30, 16:00-19:30",
+   "09:30-13:30, 16:00-19:30",
+   "09:30-13:30, 16:00-19:30",
+   "09:30-13:30, 16:00-19:30",
+   "10:00-14:00"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s13",
+  "name": "三姊弟脆皮肉圓（仁愛總店）",
+  "cat": "小吃",
+  "items": "",
+  "lat": 25.050894,
+  "lng": 121.294707,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E4%B8%89%E5%A7%8A%E5%BC%9F%E8%84%86%E7%9A%AE%E8%82%89%E5%9C%93%EF%BC%88%E4%BB%81%E6%84%9B%E7%B8%BD%E5%BA%97%EF%BC%89&query_place_id=ChIJldnurbYfaDQR6w1xw5EyBGQ",
+  "ftid": "0x34681fb6adeed995:0x64043291c3710deb",
+  "hours": [
+   "休息",
+   "11:00-23:00",
+   "11:00-23:00",
+   "11:00-23:00",
+   "11:00-23:00",
+   "11:00-23:00",
+   "11:00-23:00"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s14",
+  "name": "看見平價牛排",
+  "cat": "異國料理",
+  "items": "",
+  "lat": 25.051209,
+  "lng": 121.29367,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E7%9C%8B%E8%A6%8B%E5%B9%B3%E5%83%B9%E7%89%9B%E6%8E%92&query_place_id=ChIJIc2MD6ahQjQRyjRvGvSHMdQ",
+  "ftid": "0x3442a1a60f8ccd21:0xd43187f41a6f34ca",
+  "hours": [
+   "17:00-21:30",
+   "17:00-21:30",
+   "17:00-21:30",
+   "17:00-21:30",
+   "17:00-21:30",
+   "17:00-21:30",
+   "17:00-21:30"
+  ],
+  "note": "Google 資料週三、四有異常，已統一成 17:00-21:30，請確認"
+ },
+ {
+  "id": "s15",
+  "name": "周業永拉麵",
+  "cat": "麵食",
+  "items": "",
+  "lat": 25.048382,
+  "lng": 121.292297,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%91%A8%E6%A5%AD%E6%B0%B8%E6%8B%89%E9%BA%B5&query_place_id=ChIJWRu03-IeaDQRBXdvHlx3RV0",
+  "ftid": "0x34681ee2dfb41b59:0x5d45775c1e6f7705",
+  "hours": [
+   "10:30-13:30",
+   "休息",
+   "休息",
+   "休息",
+   "11:30-13:00, 17:00-19:00",
+   "11:30-13:00, 17:00-19:00",
+   "10:30-13:30, 17:00-19:00"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s16",
+  "name": "忠將蔥蔬餅",
+  "cat": "早餐",
+  "items": "",
+  "lat": 25.049022,
+  "lng": 121.29321,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%BF%A0%E5%B0%87%E8%94%A5%E8%94%AC%E9%A4%85&query_place_id=ChIJs0HXRXagQjQROLKAeJl681c",
+  "ftid": "0x3442a07645d741b3:0x57f37a997880b238",
+  "hours": [
+   "04:00-12:00",
+   "休息",
+   "04:00-12:00",
+   "04:00-12:00",
+   "04:00-12:00",
+   "04:00-12:00",
+   "04:00-12:00"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s17",
+  "name": "北港李（南崁總店）",
+  "cat": "小吃",
+  "items": "",
+  "lat": 25.047804,
+  "lng": 121.293653,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%8C%97%E6%B8%AF%E6%9D%8E%EF%BC%88%E5%8D%97%E5%B4%81%E7%B8%BD%E5%BA%97%EF%BC%89&query_place_id=ChIJwdYxJnagQjQRfjqf8teHLBw",
+  "ftid": "0x3442a0762631d6c1:0x1c2c87d7f29f3a7e",
+  "hours": [
+   "06:00-19:50",
+   "06:00-19:50",
+   "06:00-19:50",
+   "06:00-19:50",
+   "06:00-19:50",
+   "06:00-19:50",
+   "06:00-19:50"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s18",
+  "name": "快樂烤 平價串燒",
+  "cat": "宵夜",
+  "items": "",
+  "lat": 25.047464,
+  "lng": 121.295065,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%BF%AB%E6%A8%82%E7%83%A4%20%E5%B9%B3%E5%83%B9%E4%B8%B2%E7%87%92&query_place_id=ChIJDfyh23egQjQRlTHgdGdiLEA",
+  "ftid": "0x3442a077dba1fc0d:0x402c626774e03195",
+  "hours": [
+   "16:30-03:00",
+   "休息",
+   "16:30-03:00",
+   "16:30-03:00",
+   "16:30-03:00",
+   "16:30-03:00",
+   "16:30-03:00"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s19",
+  "name": "金定火雞肉飯",
+  "cat": "飯類便當",
+  "items": "",
+  "lat": 25.046478,
+  "lng": 121.294379,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E9%87%91%E5%AE%9A%E7%81%AB%E9%9B%9E%E8%82%89%E9%A3%AF&query_place_id=ChIJL_0nOQAfaDQRAJrPqfeJAaU",
+  "ftid": "0x34681f003927fd2f:0xa50189f7a9cf9a00",
+  "hours": [
+   "11:00-21:00",
+   "11:00-21:00",
+   "休息",
+   "11:00-21:00",
+   "11:00-21:00",
+   "11:00-21:00",
+   "11:00-21:00"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s20",
+  "name": "藝鍋物-桃園南崁店",
+  "cat": "火鍋麻辣",
+  "items": "",
+  "lat": 25.045792,
+  "lng": 121.294101,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E8%97%9D%E9%8D%8B%E7%89%A9-%E6%A1%83%E5%9C%92%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJA1QDx2EfaDQRaoHpSLWLEGk",
+  "ftid": "0x34681f61c7035403:0x69108bb548e9816a",
+  "hours": [
+   "11:00-22:00",
+   "11:00-14:00, 17:00-24:00",
+   "11:00-14:00, 17:00-24:00",
+   "11:00-14:00, 17:00-24:00",
+   "11:00-14:00, 17:00-24:00",
+   "11:00-14:00, 17:00-24:00",
+   "11:00-24:00"
+  ],
+  "note": "Google 顯示的是本週節日特殊時間，部分天數已用平日時間推估，請確認"
+ },
+ {
+  "id": "s21",
+  "name": "南崁好記涼麵",
+  "cat": "麵食",
+  "items": "",
+  "lat": 25.046855,
+  "lng": 121.294463,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%8D%97%E5%B4%81%E5%A5%BD%E8%A8%98%E6%B6%BC%E9%BA%B5&query_place_id=ChIJTYXXftgfaDQRCPkW_6yOa5c",
+  "ftid": "0x34681fd87ed7854d:0x976b8eacff16f908",
+  "hours": [
+   "06:00-19:30",
+   "06:00-19:30",
+   "06:00-19:30",
+   "06:00-19:30",
+   "06:00-19:30",
+   "06:00-19:30",
+   "休息"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s22",
+  "name": "黃門飯店",
+  "cat": "異國料理",
+  "items": "",
+  "lat": 25.045163,
+  "lng": 121.29641,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E9%BB%83%E9%96%80%E9%A3%AF%E5%BA%97&query_place_id=ChIJ4xB_uw6gQjQR8dwH7_Tdpzs",
+  "ftid": "0x3442a00ebb7f10e3:0x3ba7ddf4ef07dcf1",
+  "hours": [
+   "11:00-14:00, 17:00-21:00",
+   "11:00-14:00, 17:00-21:00",
+   "11:00-14:00, 17:00-21:00",
+   "11:00-14:00, 17:00-21:00",
+   "11:00-14:00, 17:00-21:00",
+   "11:00-14:00, 17:00-21:00",
+   "11:00-14:00, 17:00-21:00"
+  ],
+  "note": "Google 顯示的是本週節日特殊時間，部分天數已用平日時間推估，請確認"
+ },
+ {
+  "id": "s23",
+  "name": "Sing Fu Brunch",
+  "cat": "早餐",
+  "items": "",
+  "lat": 25.044048,
+  "lng": 121.297151,
+  "map": "https://www.google.com/maps/search/?api=1&query=Sing%20Fu%20Brunch&query_place_id=ChIJa7vzg9cfaDQRS0YMjPt8yHs",
+  "ftid": "0x34681fd783f3bb6b:0x7bc87cfb8c0c464b",
+  "hours": [
+   "休息",
+   "06:00-13:30",
+   "06:00-13:30",
+   "06:00-13:30",
+   "06:00-13:30",
+   "06:00-13:30",
+   "06:00-12:00"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s24",
+  "name": "臭道臭豆腐 - 南崁總店",
+  "cat": "小吃",
+  "items": "",
+  "lat": 25.045202,
+  "lng": 121.296016,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E8%87%AD%E9%81%93%E8%87%AD%E8%B1%86%E8%85%90%20-%20%E5%8D%97%E5%B4%81%E7%B8%BD%E5%BA%97&query_place_id=ChIJ-7NmxA6gQjQRBINorth_-l0",
+  "ftid": "0x3442a00ec466b3fb:0x5dfa7fd8ae688304",
+  "hours": [
+   "休息",
+   "15:00-21:30",
+   "15:00-21:30",
+   "15:00-21:30",
+   "15:00-21:30",
+   "15:00-21:30",
+   "15:00-21:30"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s25",
+  "name": "漢堡王 蘆竹南崁店",
+  "cat": "速食",
+  "items": "",
+  "lat": 25.047953,
+  "lng": 121.294032,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E6%BC%A2%E5%A0%A1%E7%8E%8B%20Burger%20King%20%E8%98%86%E7%AB%B9%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJY8GbPQChQjQReXigx2olmTE",
+  "ftid": "0x3442a1003d9bc163:0x3199256ac7a07879",
+  "hours": [
+   "10:30-21:30",
+   "10:30-21:30",
+   "10:30-21:30",
+   "10:30-21:30",
+   "10:30-21:30",
+   "10:30-21:30",
+   "10:30-21:30"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s26",
+  "name": "黃麗花南部粽",
+  "cat": "小吃",
+  "items": "",
+  "lat": 25.049766,
+  "lng": 121.292117,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E9%BB%83%E9%BA%97%E8%8A%B1%E5%8D%97%E9%83%A8%E7%B2%BD&query_place_id=ChIJvbZVZHagQjQR_c2H9TNWFj0",
+  "ftid": "0x3442a0766455b6bd:0x3d165633f587cdfd",
+  "hours": [
+   "休息",
+   "11:30-23:30",
+   "11:30-23:30",
+   "11:30-23:30",
+   "11:30-23:30",
+   "11:30-23:30",
+   "11:30-23:30"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s27",
+  "name": "南崁雞肉飯專賣店",
+  "cat": "飯類便當",
+  "items": "",
+  "lat": 25.041189,
+  "lng": 121.289933,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%8D%97%E5%B4%81%E9%9B%9E%E8%82%89%E9%A3%AF%E5%B0%88%E8%B3%A3%E5%BA%97&query_place_id=ChIJd1QQdwAfaDQRYbUmhR3NdkI",
+  "ftid": "0x34681f0077105477:0x4276cd1d8526b561",
+  "hours": [
+   "11:30-21:00",
+   "11:30-21:00",
+   "11:30-21:00",
+   "11:30-21:00",
+   "11:30-21:00",
+   "11:30-21:00",
+   "11:30-21:00"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s28",
+  "name": "陳記傳統豆花",
+  "cat": "甜點",
+  "items": "",
+  "lat": 25.045213,
+  "lng": 121.288822,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E9%99%B3%E8%A8%98%E5%82%B3%E7%B5%B1%E8%B1%86%E8%8A%B1&query_place_id=ChIJq_NZ994faDQRPGysDd1LRs0",
+  "ftid": "0x34681fdef759f3ab:0xcd464bdd0dac6c3c",
+  "hours": [
+   "11:00-22:00",
+   "11:00-22:00",
+   "11:00-22:00",
+   "11:00-22:00",
+   "11:00-22:00",
+   "11:00-22:00",
+   "11:00-22:00"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s29",
+  "name": "胡同彭家老舖 新疆拉麵",
+  "cat": "麵食",
+  "items": "",
+  "lat": 25.046442,
+  "lng": 121.291597,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E8%83%A1%E5%90%8C%E5%BD%AD%E5%AE%B6%E8%80%81%E8%88%96%20%E6%96%B0%E7%96%86%E6%8B%89%E9%BA%B5&query_place_id=ChIJO0PrydgfaDQRsgE0TBhjabI",
+  "ftid": "0x34681fd8c9eb433b:0xb26963184c3401b2",
+  "hours": [
+   "11:30-21:00",
+   "休息",
+   "11:30-21:00",
+   "11:30-21:00",
+   "11:30-21:00",
+   "11:30-21:00",
+   "11:30-21:00"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s30",
+  "name": "麥當勞-南崁中正餐廳",
+  "cat": "速食",
+  "items": "",
+  "lat": 25.046803,
+  "lng": 121.292211,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E9%BA%A5%E7%95%B6%E5%8B%9E-%E5%8D%97%E5%B4%81%E4%B8%AD%E6%AD%A3%E9%A4%90%E5%BB%B3%EF%BC%8D%E8%A8%AD%E6%9C%89%E5%BE%97%E4%BE%86%E9%80%9F&query_place_id=ChIJT5jqu9gfaDQR4Z2jkeBsNaA",
+  "ftid": "0x34681fd8bbea984f:0xa0356ce091a39de1",
+  "hours": [
+   "05:00-04:00",
+   "05:00-04:00",
+   "05:00-04:00",
+   "05:00-04:00",
+   "05:00-04:00",
+   "05:00-04:00",
+   "05:00-04:00"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s31",
+  "name": "72度C舒肥健康餐/水煮餐 南崁店",
+  "cat": "健康餐",
+  "items": "",
+  "lat": 25.044548,
+  "lng": 121.292477,
+  "map": "https://www.google.com/maps/search/?api=1&query=72%E5%BA%A6C%E8%88%92%E8%82%A5%E5%81%A5%E5%BA%B7%E9%A4%90/%E6%B0%B4%E7%85%AE%E9%A4%90%20%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJRYF4KBYfaDQRzmWdp-kzHhc",
+  "ftid": "0x34681f1628788145:0x171e33e9a79d65ce",
+  "hours": [
+   "11:00-19:45",
+   "11:00-19:45",
+   "11:00-19:45",
+   "11:00-19:45",
+   "11:00-19:45",
+   "11:00-19:45",
+   "11:00-19:45"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s32",
+  "name": "澎湃豆花 南崁店",
+  "cat": "甜點",
+  "items": "",
+  "lat": 25.042751,
+  "lng": 121.293698,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E6%BE%8E%E6%B9%83%E8%B1%86%E8%8A%B1%20%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJc2R0GYofaDQR95wHhj-iEkU",
+  "ftid": "0x34681f8a19746473:0x4512a23f86079cf7",
+  "hours": [
+   "11:30-21:00",
+   "11:30-21:00",
+   "11:30-21:00",
+   "11:30-21:00",
+   "11:30-21:00",
+   "11:30-21:00",
+   "11:30-21:00"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s33",
+  "name": "白皮屋 手作潤餅",
+  "cat": "小吃",
+  "items": "",
+  "lat": 25.0511,
+  "lng": 121.293449,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E7%99%BD%E7%9A%AE%E5%B1%8B%20%E6%89%8B%E4%BD%9C%E6%BD%A4%E9%A4%85&query_place_id=ChIJD6wDodihQjQRJyLXNM73Fhk",
+  "ftid": "0x3442a1d8a103ac0f:0x1916f7ce34d72227",
+  "hours": [
+   "09:30-19:00",
+   "休息",
+   "09:30-19:00",
+   "09:30-19:00",
+   "09:30-19:00",
+   "休息",
+   "休息"
+  ],
+  "note": ""
+ },
+ {
+  "id": "s34",
+  "name": "川醉湘 麻辣燙滷味食堂",
+  "cat": "火鍋麻辣",
+  "items": "",
+  "lat": 25.047161,
+  "lng": 121.292456,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%B7%9D%E9%86%89%E6%B9%98%20%E9%BA%BB%E8%BE%A3%E7%87%99%E6%BB%B7%E5%91%B3%E9%A3%9F%E5%A0%82%20%E8%98%86%E7%AB%B9%E5%8D%80%E4%B8%AD%E6%AD%A3%E5%BA%97%EF%BC%88%E5%B7%9D%E9%9C%B8%E5%AD%90%E9%A3%9F%E5%93%81%E4%BC%81%E6%A5%AD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%20%E5%87%BA%E5%93%81%EF%BC%89&query_place_id=ChIJDaUScdgfaDQRjys3Y75Tsfw",
+  "ftid": "0x34681fd87112a50d:0xfcb153be63372b8f",
+  "hours": [
+   "16:30-21:00",
+   "11:00-23:50",
+   "11:00-23:50",
+   "11:00-23:50",
+   "11:00-23:50",
+   "11:00-23:50",
+   "16:30-23:50"
+  ],
+  "note": ""
+ }
+]
