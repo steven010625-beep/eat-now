@@ -151,7 +151,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
     <input type="datetime-local" id="timeInput" aria-label="設定時間">
     <button class="btn hidden" id="timeReset">重置時間</button>
   </div>
-  <button class="bkwarn hidden" id="bkWarn"><svg class="i"><use href="#i-alert"/></svg>自動備份停住了，點這裡處理</button>
+  <button class="bkwarn hidden" id="bkWarn"><svg class="i"><use href="#i-alert"/></svg>同步停住了，點這裡處理</button>
 </header>
 
 <div id="tools" class="tools">
@@ -177,14 +177,14 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
   <div class="hint" id="dbHint">這裡是全部店家的資料庫，點店名可以修改或刪除。點星星設定喜愛程度，點一次加一顆，三顆後歸零。公里數是開車路程，會把你的大概位置傳給 OpenStreetMap 路線服務計算；查不到時顯示「直線」距離。</div>
   <div id="distList"></div>
   <div class="bar" style="margin-top:24px">
-    <button class="btn" id="bkBtn">自動備份</button>
+    <button class="btn" id="bkBtn">備份與同步</button>
     <button class="btn" id="copyTodoBtn">複製待補資料的網址</button>
     <button class="btn" id="trashBtn">已刪除的店</button>
     <button class="btn" id="exportBtn">匯出備份</button>
     <button class="btn" id="importBtn">匯入備份</button>
     <button class="btn danger" id="resetBtn">還原預設資料</button>
   </div>
-  <div class="hint">修改的內容存在這支手機的瀏覽器裡。開啟「自動備份」後，每次修改都會存一份到你的私人 GitHub。</div>
+  <div class="hint">修改的內容存在這台裝置的瀏覽器裡。開啟「備份與同步」後，會存到你的私人 GitHub，並和其他貼了金鑰的裝置同步。</div>
 </main>
 
 <nav>
@@ -242,7 +242,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
 <dialog id="bkDlg">
   <div class="dlgtop"><button type="button" class="btn grow" data-close>關閉</button></div>
   <div class="dlg">
-    <h2>自動備份</h2>
+    <h2>備份與同步</h2>
     <p id="bkStatus" role="status"></p>
     <form id="bkSetup">
       <ol class="steps">
@@ -251,17 +251,13 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
         <li>確認 Permissions 裡的 Contents 是 <b>Read and write</b></li>
         <li>按 <b>Generate token</b>，複製 github_pat_ 開頭的金鑰，貼到下面</li>
       </ol>
-      <label for="bkToken">金鑰（只存在這支手機，不要傳給別人）</label>
+      <label for="bkToken">金鑰（只存在這台裝置，不要傳給別人）</label>
       <input id="bkToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_...">
-      <div class="stack"><button class="btn primary">開啟自動備份</button></div>
+      <div class="stack"><button class="btn primary">開啟備份與同步</button></div>
     </form>
-    <div class="stack hidden" id="bkChoose">
-      <button class="btn primary" id="bkPull">把 GitHub 的備份還原到這支手機</button>
-      <button class="btn" id="bkPush">用這支手機的資料更新備份</button>
-    </div>
     <div class="stack hidden" id="bkOn">
-      <button class="btn" id="bkNow">立即備份</button>
-      <button class="btn danger" id="bkOff">關閉自動備份</button>
+      <button class="btn" id="bkNow">立即同步</button>
+      <button class="btn danger" id="bkOff">關閉備份與同步</button>
     </div>
   </div>
 </dialog>
@@ -291,7 +287,7 @@ let mode='now', page='open', myPos=null, editingId=null, sortMode='love', timeTo
 
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-function save(){lsSet(KEY,state);bkSchedule()}
+function save(){lsSet(KEY,state);bkSchedule()} // 存在這台裝置，並排定同步
 
 // "11:00-14:00, 17:00-01:30" -> [[660,840],[1020,1530]]
 function parseHours(t){
@@ -424,7 +420,7 @@ function grouped(rows){
 function card(s,st,{soon=false,showCat=false}={}){
   let badge='';
   if(s.todo) badge=`<span class="badge b-todo">待補資料</span>`;
-  else if(st.open) badge=st.closeIn<=30?`<span class="badge b-close">${icon('warn','s')}再 ${st.closeIn} 分鐘打烊</span>`:`<span class="badge b-open">營業中・到 ${hm(st.until)}</span>`;
+  else if(st.open) badge=st.closeIn<=60?`<span class="badge b-close">${icon('warn','s')}再 ${st.closeIn} 分鐘打烊</span>`:`<span class="badge b-open">營業中・到 ${hm(st.until)}</span>`;
   else if(soon) badge=`<span class="badge b-soon">再 ${fmt(st.openIn)}就開了</span>`;
   else badge=`<span class="badge b-shut">${st.openIn!=null&&st.openIn<1440?`休息中・${fmt(st.openIn)}後開`:'休息中'}</span>`;
   const love=s.love||0;
@@ -664,15 +660,44 @@ $('trashList').onclick=e=>{
   state.stores.push(s);merge(defs);save();render();renderTrash();updateRoad();
 };
 
-// ---- 自動備份到私人 repo
-// bk={token,sha,last,at}：sha 是上次備份檔的版本，last 是上次上傳的內容（用來判斷有沒有改過）
+// ---- 備份與同步（私人 repo）
+// bk={token,sha,last,at}：sha 是上次同步時備份檔的版本，last 是當時的內容。
+// last 是兩台裝置的共同起點：跟它比就知道這台改了什麼、另一台改了什麼。
 const BKKEY='eatnow-backup', BKURL='https://api.github.com/repos/steven010625-beep/eat-now-backup/contents/backup.json';
-let bk=lsGet(BKKEY), bkState='', bkMsg='', bkTimer=null, bkBusy=false, bkRemote=null;
+let bk=lsGet(BKKEY), bkState='', bkMsg='', bkTimer=null, bkBusy=false;
 const validBackup=s=>Array.isArray(s?.stores)&&s.stores.every(x=>x.id&&x.name&&Array.isArray(x.hours)&&x.hours.length===7);
 const b64=t=>{let s='';for(const c of new TextEncoder().encode(t))s+=String.fromCharCode(c);return btoa(s)};
 const unb64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 const bkText=()=>JSON.stringify(state,null,1);
-const bkDirty=()=>!!bk&&bk.last!==bkText();
+// 內容比對用：不受欄位順序、店家順序和空值影響
+const blank=v=>v==null||v===0||v===false||v==='';
+const canonStore=s=>JSON.stringify(Object.keys(s).filter(k=>!blank(s[k])).sort().map(k=>[k,s[k]]));
+const canon=s=>JSON.stringify([s.stores,s.trash||[]].map(l=>l.map(canonStore).sort()).concat([[...(s.deleted||[])].sort()]));
+const bkDirty=()=>!!bk&&(!bk.last||canon(JSON.parse(bk.last))!==canon(state));
+// 三方合併：base＝上次同步的內容，mine＝這台，theirs＝GitHub。逐家店、逐個欄位比；同一欄兩邊都改時以這台為準
+const HOURKEYS=['hours','note','est','special','hoursEdited','todo'];
+function merge3(base,mine,theirs){
+  const index=s=>{const m=new Map();for(const x of s.trash||[])m.set(x.id,{at:'trash',s:x});for(const x of s.stores)m.set(x.id,{at:'stores',s:x});return m};
+  const B=index(base),M=index(mine),T=index(theirs), out={stores:[],trash:[],deleted:[]};
+  const same=(a,b)=>(blank(a)&&blank(b))||JSON.stringify(a)===JSON.stringify(b);
+  for(const id of new Set([...T.keys(),...M.keys()])){
+    const b=B.get(id),m=M.get(id),t=T.get(id);
+    const at=(m?.at!==b?.at?m:t)?.at; if(!at)continue; // 有改的那邊決定留著、已刪除或移除
+    let s=structuredClone((t||m).s);
+    if(m&&t){
+      const bs=b?.s||{}, hoursMine=HOURKEYS.some(k=>!same(m.s[k],bs[k]));
+      for(const k of new Set([...Object.keys(m.s),...Object.keys(t.s)])){
+        const mineWins=HOURKEYS.includes(k)?hoursMine:!same(m.s[k],bs[k]);
+        if(!mineWins)continue;
+        if(m.s[k]===undefined)delete s[k];else s[k]=structuredClone(m.s[k]);
+      }
+    }
+    out[at].push(s);
+  }
+  const live=new Set(out.stores.map(s=>s.id));
+  out.deleted=[...new Set([...(theirs.deleted||[]),...(mine.deleted||[]),...out.trash.map(s=>s.id)])].filter(id=>!live.has(id));
+  return out;
+}
 const BKERR={
   401:'金鑰無效或已經過期，請重新產生一把再貼上。',
   403:'金鑰沒有寫入權限，請確認 Contents 是 Read and write。',
@@ -684,52 +709,54 @@ async function bkApi(token,opt={}){
 }
 function bkSet(st,msg=''){bkState=st;bkMsg=msg;bkRender()}
 function bkRender(){
-  const choose=bkState==='choose', stop=bkState==='stop';
-  $('bkWarn').classList.toggle('hidden',!(bk&&(choose||stop)));
-  $('bkBtn').textContent=bk?(choose||stop?'自動備份：停住了':'自動備份：已開啟'):'自動備份：未開啟';
-  $('bkSetup').classList.toggle('hidden',choose||(!!bk&&!stop));
-  $('bkChoose').classList.toggle('hidden',!choose);
-  $('bkOn').classList.toggle('hidden',!bk||choose);
-  const at=bk?.at?`上次備份：${new Date(bk.at).toLocaleString('zh-TW',{dateStyle:'short',timeStyle:'short'})}。`:'';
-  $('bkStatus').textContent=bkMsg||(bk?`${at}${bkDirty()?'有修改還沒上傳。':'目前都已備份。'}`:'開啟後，每次修改都會自動存到你的私人 GitHub，只有登入你帳號的人看得到。');
+  const stop=bkState==='stop';
+  $('bkWarn').classList.toggle('hidden',!(bk&&stop));
+  $('bkBtn').textContent='備份與同步：'+(!bk?'未開啟':stop?'停住了':'已開啟');
+  $('bkSetup').classList.toggle('hidden',!!bk&&!stop);
+  $('bkOn').classList.toggle('hidden',!bk);
+  const at=bk?.at?`上次同步：${new Date(bk.at).toLocaleString('zh-TW',{dateStyle:'short',timeStyle:'short'})}。`:'';
+  $('bkStatus').textContent=bkMsg||(bk?`${at}${bkDirty()?'有修改還沒上傳。':'資料都是最新的。'}`:'開啟後，修改會自動存到你的私人 GitHub，並和其他貼了金鑰的裝置同步。只有登入你帳號的人看得到。');
 }
 function bkSchedule(){
-  if(!bk||bkState==='choose'||bkState==='stop'){return}
+  if(!bk||bkState==='stop')return;
   clearTimeout(bkTimer);
-  if(bkDirty())bkTimer=setTimeout(bkUpload,3000);
+  if(bkDirty())bkTimer=setTimeout(bkSync,3000);
 }
-function bkDone(text,sha){bk={...bk,sha,last:text,at:Date.now()};lsSet(BKKEY,bk);bkSet('')}
-async function bkUpload(){
+function bkDone(text,sha){bk={...bk,sha,last:text,at:Date.now()};lsSet(BKKEY,bk)}
+const bkFail=r=>!r.limited&&BKERR[r.status]?bkSet('stop',BKERR[r.status]):bkSet('','GitHub 暫時沒有回應，稍後會再試。');
+// 先看 GitHub 有沒有別台的新修改，有就合併進來，再把這台的修改傳上去
+async function bkSync(){
   clearTimeout(bkTimer);
-  if(!bk||bkBusy||!bkDirty())return;
+  if(!bk||bkBusy||bkState==='stop'||!state.stores.length&&!defs.length)return;
+  if(document.querySelector('dialog[open]:not(#bkDlg)')){bkTimer=setTimeout(bkSync,3000);return} // 正在編輯就先等
   bkBusy=true;
-  const cur=bk.token, text=bkText(), body=JSON.stringify({message:`手機備份 ${new Date().toLocaleString('zh-TW')}`,content:b64(text),...(bk.sha?{sha:bk.sha}:{})});
-  bkSet('busy','正在備份…');
+  const token=bk.token, gone=()=>bk?.token!==token;
+  if($('bkDlg').open)bkSet('','正在同步…');
   try{
-    const r=await bkApi(cur,{method:'PUT',body,keepalive:body.length<60000});
-    if(bk?.token!==cur){} // 上傳途中被關閉或換了金鑰
-    else if(r.ok)bkDone(text,r.data.content.sha);
-    else if(r.status===409||r.status===422){
-      // GitHub 上的版本跟手機記得的不同：內容一樣就接上，不一樣就讓使用者選
-      const g=await bkApi(cur);
-      if(!g.ok)bkSet('stop',BKERR[g.status]||`GitHub 回應錯誤（${g.status}）。`);
-      else if(unb64(g.data.content)===text)bkDone(text,g.data.sha);
-      else bkConflict(g.data);
+    for(let i=0;i<4;i++){
+      const g=await bkApi(token);
+      if(gone())break;
+      if(!g.ok&&g.status!==404){bkFail(g);break}
+      if(g.ok&&g.data.sha!==bk.sha){
+        const text=unb64(g.data.content);let remote=null;try{remote=JSON.parse(text)}catch(e){}
+        if(!validBackup(remote)){bkSet('stop','GitHub 上的備份檔讀不懂，先停止同步以免蓋掉資料。');break}
+        if(!bk.last&&!defs.length){bkSet('','讀不到店家資料，稍後會再試。');break}
+        if(document.querySelector('dialog[open]:not(#bkDlg)')){bkSet('');bkTimer=setTimeout(bkSync,3000);break}
+        // 第一次連上沒有共同起點，就用預設店家資料當起點
+        state=normalize(merge3(bk.last?JSON.parse(bk.last):{stores:defs},state,remote));
+        merge(defs);bkDone(text,g.data.sha);lsSet(KEY,state);render();updateRoad();
+      }
+      if(!bkDirty()){bk.at=Date.now();lsSet(BKKEY,bk);bkSet('');break}
+      const text=bkText(), body=JSON.stringify({message:`同步 ${new Date().toLocaleString('zh-TW')}`,content:b64(text),...(g.ok?{sha:g.data.sha}:{})});
+      const p=await bkApi(token,{method:'PUT',body});
+      if(gone())break;
+      if(p.ok){bkDone(text,p.data.content.sha);bkSet('');break}
+      if(p.status!==409&&p.status!==422){bkFail(p);break}
+      if(i===3)bkSet('','另一台裝置正在更新，稍後會再試。'); // 剛好被別台搶先，重新合併再傳
     }
-    else if(!r.limited&&BKERR[r.status])bkSet('stop',BKERR[r.status]);
-    else bkSet('','GitHub 暫時沒有回應，下次修改或打開網頁時會再試。');
-  }catch(e){bkSet('','現在連不上 GitHub，下次修改或打開網頁時會再試。')}
+  }catch(e){bkSet('','現在連不上 GitHub，稍後會再試。')}
   bkBusy=false;
   if(bkState===''&&!bkMsg)bkSchedule();
-}
-function bkConflict(data){
-  let s=null;try{s=JSON.parse(unb64(data.content))}catch(e){}
-  bkRemote={sha:data.sha,state:validBackup(s)?s:null,text:unb64(data.content)};
-  // 不留版本號：還沒選就關掉網頁的話，下次會再問一次，不會直接蓋掉備份
-  bk={...bk,sha:null,last:null};lsSet(BKKEY,bk);
-  $('bkPull').classList.toggle('hidden',!bkRemote.state);
-  const n=x=>`${x.stores.length} 家店、${x.stores.filter(y=>y.items).length} 家有填品項`;
-  bkSet('choose',`GitHub 上的備份跟這支手機不一樣，請選要留哪一份。GitHub：${bkRemote.state?n(bkRemote.state):'檔案讀不懂'}。這支手機：${n(state)}。`);
 }
 $('bkSetup').onsubmit=async e=>{
   e.preventDefault();
@@ -737,35 +764,25 @@ $('bkSetup').onsubmit=async e=>{
   if(!token){bkSet(bkState,'請先貼上金鑰。');return}
   if(bkBusy)return;
   bkBusy=true;$('bkStatus').textContent='正在連接 GitHub…';
-  const old=bk;
+  let status=0;
   try{
     // 先看 repo 本身看不看得到，才能分辨「金鑰不對」和「還沒有備份檔」
     const repo=await fetch(BKURL.replace('/contents/backup.json',''),{cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
-    const g=repo.ok?await bkApi(token):{status:repo.status};
-    if(!repo.ok||(!g.ok&&g.status!==404)){bkMsg=BKERR[g.status]||`GitHub 回應錯誤（${g.status}）。`;bkRender();bkBusy=false;return}
-    $('bkToken').value='';
-    bk={token,sha:g.ok?g.data.sha:null,last:null,at:old?.at||null};lsSet(BKKEY,bk);
-    if(!g.ok){bkState='';bkMsg='';bkBusy=false;await bkUpload();return}
-    if(unb64(g.data.content)===bkText()||(old&&old.sha===g.data.sha)){
-      bk.last=unb64(g.data.content);lsSet(BKKEY,bk);bkSet('');bkBusy=false;await bkUpload();return;
-    }
-    bkConflict(g.data);
-  }catch(err){bkMsg='連不上 GitHub，請確認網路後再試。';bkRender()}
+    status=repo.status;
+  }catch(err){}
   bkBusy=false;
+  if(status!==200){bkSet(bkState,status?BKERR[status]||`GitHub 回應錯誤（${status}）。`:'連不上 GitHub，請確認網路後再試。');return}
+  $('bkToken').value='';
+  bk={token,sha:bk?.sha||null,last:bk?.last||null,at:bk?.at||null};lsSet(BKKEY,bk);bkSet('');
+  await bkSync();
 };
-$('bkPull').onclick=()=>ask('還原到這支手機？','這支手機現在的品項、星星和分類會換成 GitHub 備份的內容。','確定還原',()=>{
-  const x=bkRemote;state=normalize(structuredClone(x.state));bkDone(x.text,x.sha);
-  merge(defs);save();render();updateRoad();bkRender();
-});
-$('bkPush').onclick=()=>ask('用手機資料更新備份？','GitHub 的備份會換成這支手機的內容。舊的版本仍留在 GitHub 紀錄裡。','確定更新',()=>{
-  bk={...bk,sha:bkRemote.sha,last:null};lsSet(BKKEY,bk);bkSet('');bkUpload();
-});
-$('bkNow').onclick=()=>{if(bkState==='stop')bkSet('');if(bkDirty())bkUpload();else bkSet('','已經是最新的，不用再備份。')};
-$('bkOff').onclick=()=>ask('關閉自動備份？','這支手機會刪掉金鑰，之後的修改不再上傳。GitHub 上的備份會留著。','確定關閉',()=>{
+$('bkNow').onclick=()=>{if(bkState==='stop')bkSet('');bkSync()};
+$('bkOff').onclick=()=>ask('關閉備份與同步？','這台裝置會刪掉金鑰，之後的修改不再上傳，也不會收到其他裝置的修改。GitHub 上的備份會留著。','確定關閉',()=>{
   clearTimeout(bkTimer);bk=null;localStorage.removeItem(BKKEY);bkSet('');
 });
 $('bkBtn').onclick=$('bkWarn').onclick=()=>{if(bkState==='')bkMsg='';bkRender();$('bkDlg').showModal()};
-window.addEventListener('online',()=>bkSchedule());
+window.addEventListener('online',()=>bkSync());
+setInterval(()=>{if(!document.hidden)bkSync()},60000); // 開著的時候每分鐘看一次別台的修改
 
 // ---- 備份
 document.getElementById('exportBtn').onclick=()=>{
@@ -780,11 +797,11 @@ document.getElementById('importFile').onchange=async e=>{
   let s;
   try{s=JSON.parse(await f.text());if(!validBackup(s))throw 0}
   catch(err){alert('這不是「現在吃什麼」的備份檔，沒有匯入。');return}
-  ask('匯入這份備份？',`手機裡現在的 ${state.stores.length} 家店會換成備份檔裡的 ${s.stores.length} 家，你現在的品項、星星和分類都會被蓋掉。`,'確定匯入',()=>{
+  ask('匯入這份備份？',`手機裡現在的 ${state.stores.length} 家店會換成備份檔裡的 ${s.stores.length} 家，你現在的品項、星星和分類都會被蓋掉${bk?'，其他同步的裝置也會跟著變':''}。`,'確定匯入',()=>{
     state=normalize(s);merge(defs);save();render();updateRoad();
   });
 };
-$('resetBtn').onclick=()=>ask('還原預設資料？','你改過的分類、品項、星星、新增的店和已刪除清單都會清掉。','確定還原',async()=>{
+$('resetBtn').onclick=()=>ask('還原預設資料？','你改過的分類、品項、星星、新增的店和已刪除清單都會清掉。有開同步的話，其他裝置也會一起清掉。','確定還原',async()=>{
   try{defs=await fetchDefault()}catch(e){alert('讀不到預設資料，請確認網路後再試');return}
   state=normalize({stores:structuredClone(defs)});save();render();updateRoad();
 });
@@ -840,10 +857,10 @@ function merge(defs){
   try{defs=await fetchDefault()}catch(e){}
   if(saved&&saved.stores){state=normalize(saved);merge(defs)}
   else state=normalize({stores:structuredClone(defs)});
-  save();render();bkRender();
+  save();render();bkRender();bkSync();
   locate(false);updateRoad();
   setInterval(()=>{if(mode==='now'||!timeTouched){if(!timeTouched&&document.activeElement!==$('timeInput'))setInputNow();render()}},30000);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(bkState==='')bkUpload()}else{render();bkSchedule()}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(bkDirty())bkSync()}else{render();bkSync()}});
 })();
 </script>
 </body>
