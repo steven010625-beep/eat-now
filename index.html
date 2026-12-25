@@ -4,93 +4,121 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="吃什麼">
-<meta name="theme-color" content="#f6f3ee">
+<meta name="theme-color" content="#070c16">
 <title>現在吃什麼</title>
 <style>
 :root{
-  --bg:#f6f3ee;--card:#fff;--ink:#1f1d1a;--sub:#6f6a63;--line:#e6e0d7;
-  --accent:#d2552d;--accent-soft:#fbe9e2;--ok:#2f7d4f;--ok-soft:#e3f3e9;--warn:#c27c0e;--warn-soft:#fdf1dc;--star:#e2a400;
-}
-@media (prefers-color-scheme: dark){
-  :root{--bg:#171614;--card:#22201d;--ink:#f1ede7;--sub:#a59e94;--line:#36322d;
-    --accent:#f07a50;--accent-soft:#3a2720;--ok:#6cc08f;--ok-soft:#1f3328;--warn:#f0b34a;--warn-soft:#3a2f1c;--star:#f2c230;}
+  color-scheme:dark;
+  --bg:#070c16;--card:#0e1728;--field:#0a1120;--ink:#e6eef9;--sub:#8fa3c2;--line:#20304d;
+  --accent:#4cc3ff;--accent-soft:#10304a;--ok:#46dcae;--ok-soft:#0d3230;--warn:#ffc15c;--warn-soft:#382a14;
+  --star:#ffd05c;--danger:#ff7d86;--danger-soft:#3a1822;
+  --num:ui-monospace,"SF Mono",Menlo,monospace;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);
+html,body{margin:0;color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-text-size-adjust:100%}
-body{padding:0 16px calc(90px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 0 10px;border-bottom:1px solid var(--line)}
-h1{font-size:20px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
-h1 .clock{font-size:14px;font-weight:500;color:var(--sub);margin-left:auto}
-.seg{display:flex;background:var(--line);border-radius:10px;padding:3px;gap:3px}
-.seg button{flex:1;border:0;background:transparent;padding:8px 6px;border-radius:8px;font-size:15px;color:var(--ink)}
-.seg button.on{background:var(--card);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+html{background:var(--bg)}
+body{padding:0 16px calc(90px + env(safe-area-inset-bottom));min-height:100vh;
+  background:linear-gradient(rgba(76,195,255,.035) 1px,transparent 1px) 0 0/24px 24px,
+    linear-gradient(90deg,rgba(76,195,255,.035) 1px,transparent 1px) 0 0/24px 24px}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.i.s{width:14px;height:14px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0 0 9px;display:flex;align-items:center;gap:8px}
+h1 .i{width:24px;height:24px;color:var(--accent)}
+h1 .clock{font:500 14px var(--num);color:var(--accent);margin-left:auto}
+.seg{display:flex;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;padding:9px 6px;border-radius:5px;font-size:15px;color:var(--sub)}
+.seg button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
 .timerow{display:flex;gap:8px;margin-top:8px;align-items:center}
-.timerow input{flex:1;font-size:16px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:0}
+.timerow .btn{padding:9px 11px}
+.timerow input{flex:1;font-family:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);min-width:0;min-height:42px}
 .hidden{display:none!important}
-.cat{margin:18px 0 6px;font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.05em}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
-.card .main{flex:1;min-width:0}
-.card .top{display:flex;align-items:baseline;gap:8px}
-.card .name{font-size:16px;font-weight:600;line-height:1.3;flex:1;min-width:0}
-.card .km{font-size:14px;font-weight:700;color:var(--accent);white-space:nowrap}
-.card .items{font-size:12.5px;color:var(--sub);margin-top:3px;line-height:1.4;white-space:pre-wrap}
-.card .items.empty{opacity:.6}
-.card .meta{font-size:12px;color:var(--sub);margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
-.badge{font-size:12px;padding:2px 7px;border-radius:99px;font-weight:600;white-space:nowrap}
+.group{margin:22px 0 0;font-size:17px;font-weight:700;display:flex;align-items:center;gap:10px}
+.group::after{content:"";flex:1;height:1px;background:var(--line)}
+.group span,.cat span{font:500 13px var(--num);color:var(--sub)}
+.cat{margin:12px 0 7px;font-size:13.5px;font-weight:600;color:var(--accent);display:flex;align-items:center;gap:7px}
+.group + .card{margin-top:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 10px 11px 13px;margin-bottom:8px;display:flex;gap:8px;align-items:stretch}
+.card .main{flex:1;min-width:0;cursor:pointer}
+.card .name{font-size:16px;font-weight:600;line-height:1.35}
+.card .items{font-size:13px;color:var(--sub);margin-top:3px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.card .meta{font-size:12.5px;color:var(--sub);margin-top:7px;display:flex;flex-wrap:wrap;gap:5px 9px;align-items:center}
+.card .km{font:600 13px var(--num);color:var(--accent);white-space:nowrap}
+.badge{font-size:12px;padding:3px 7px;border-radius:4px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
 .b-open{background:var(--ok-soft);color:var(--ok)}
 .b-close{background:var(--warn-soft);color:var(--warn)}
-.b-soon{background:var(--line);color:var(--sub)}
-.b-shut{background:var(--line);color:var(--sub);font-weight:500}
+.b-soon,.b-shut{background:#19243a;color:var(--sub)}
+.b-shut{font-weight:500}
 .b-todo{background:var(--accent-soft);color:var(--accent)}
-.card.soon{filter:grayscale(1);opacity:.55}
-.side{display:flex;flex-direction:column;align-items:center;gap:4px}
-.iconbtn{border:0;background:transparent;font-size:20px;line-height:1;padding:2px 4px;color:var(--sub);text-decoration:none}
-.love{font-size:13px;color:var(--star);letter-spacing:-1px;min-width:40px;text-align:center;padding:4px 2px;border:0;background:transparent}
-.love.zero{color:var(--sub);font-size:20px}
-.empty-msg{color:var(--sub);text-align:center;padding:40px 10px;font-size:15px}
+.card.soon{filter:grayscale(1);opacity:.6}
+.side{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:6px}
+.acts{display:flex;gap:6px}
+.iconbtn{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--accent);text-decoration:none}
+.iconbtn:active{background:var(--accent-soft)}
+.love{border:0;background:transparent;padding:6px 2px 8px 8px;display:flex;gap:2px}
+.st{width:18px;height:18px;fill:none;stroke:#5a6d8c;stroke-width:1.6;stroke-linejoin:round}
+.st.on{fill:var(--star);stroke:var(--star)}
+.empty-msg{color:var(--sub);text-align:center;padding:56px 10px;font-size:15px}
+.empty-msg .i{width:36px;height:36px;display:block;margin:0 auto 12px}
 .bar{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap;align-items:center}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 12px;border-radius:10px;font-size:15px}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-.btn.danger{color:#c0392b}
-#sortBtn{font-weight:600}
-.hint{font-size:12.5px;color:var(--sub);margin:4px 0 8px;line-height:1.5}
-#distList{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
-nav button{flex:1;border:0;background:transparent;padding:10px 0 9px;font-size:13px;color:var(--sub)}
-nav button b{display:block;font-size:20px;font-weight:400}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 13px;border-radius:8px;font-size:15px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn .i{width:18px;height:18px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#04121f;font-weight:700}
+.btn.danger{color:var(--danger);border-color:#57303c}
+.btn.danger.solid{background:var(--danger);border-color:var(--danger);color:#22060a;font-weight:700}
+.grow{flex:1}
+.sortrow{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--sub)}
+.sortrow .seg{flex:1}
+.hint{font-size:13px;color:var(--sub);margin:8px 0 10px;line-height:1.55}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--field);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;border:0;background:transparent;padding:9px 0 8px;font-size:13px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button .i{width:23px;height:23px}
 nav button.on{color:var(--accent);font-weight:700}
-dialog{border:0;border-radius:14px;padding:0;width:min(520px,calc(100vw - 24px));max-height:88vh;background:var(--card);color:var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.45)}
-.dlg{padding:16px}
-.dlg h2{margin:0 0 10px;font-size:18px}
-.dlg label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
-.dlg input,.dlg textarea,.dlg select{width:100%;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-family:inherit}
-.dlg textarea{min-height:64px}
-.hours{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center}
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;width:min(520px,calc(100vw - 20px));max-width:none;max-height:90vh;max-height:90dvh;background:var(--card);color:var(--ink);overscroll-behavior:contain}
+dialog::backdrop{background:rgba(2,5,12,.75)}
+.dlgtop{position:sticky;top:0;z-index:2;display:flex;gap:8px;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px}
+.dlg{padding:14px}
+.dlg h2{margin:0 0 4px;font-size:18px}
+.dlg label{display:block;font-size:13.5px;color:var(--sub);margin:13px 0 5px;line-height:1.45}
+.dlg input,.dlg textarea,.dlg select{width:100%;font-size:16px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font-family:inherit;min-height:42px}
+.dlg textarea{min-height:68px;display:block}
+.dlg .custom{margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.two>div{min-width:0}
+.hours{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
 .hours span{font-size:14px}
-.dlg .row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
-.dlg .row .btn{flex:1}
-.note{font-size:12px;color:var(--warn);margin-top:6px}
-.stars{display:flex;gap:4px}
-.stars button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--sub);border-radius:8px;padding:7px 0;font-size:15px}
-.stars button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
-.menu button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font-size:17px;padding:14px 6px}
-.menu button.on{color:var(--accent);font-weight:700}
-.menu button.on::after{content:" ✓"}
+.note{font-size:13px;color:var(--warn);margin-top:8px;line-height:1.5}
+#askDlg{width:min(340px,calc(100vw - 40px))}
+#askDlg p{margin:6px 0 18px;line-height:1.6;color:var(--sub)}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bowl" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-5.5 8.3V21h-7v-1.700A9 9 0 0 1 3 11Z"/><path d="M8 11 18.500 3M12.500 11 21 5.500"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 10v10h16V10M2.500 10 5 4h14l2.500 6Z"/><path d="M9.500 20v-5.500h5V20"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M12 21.500s7-6.300 7-11.700a7 7 0 0 0-14 0c0 5.400 7 11.700 7 11.700Z"/><circle cx="12" cy="9.800" r="2.500"/></symbol>
+  <symbol id="i-tel" viewBox="0 0 24 24"><path d="M8.500 3.500H5A1.700 1.700 0 0 0 3.300 5.300 16.500 16.500 0 0 0 18.700 20.700 1.700 1.700 0 0 0 20.500 19v-3.500l-4.700-1.800-1.900 2.200a12.500 12.500 0 0 1-5.800-5.800l2.200-1.900Z"/></symbol>
+  <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.500l3.500 2"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200l-5.600 3.100L7.600 14 3 9.600l6.300-.8Z"/></symbol>
+</svg>
 <header>
-  <h1>🍜 現在吃什麼 <span class="clock" id="clock"></span></h1>
+  <h1><svg class="i"><use href="#i-bowl"/></svg>現在吃什麼 <span class="clock" id="clock"></span></h1>
   <div class="seg" id="modeSeg">
     <button data-mode="now" class="on">現在時間</button>
     <button data-mode="set">設定時間</button>
   </div>
   <div class="timerow hidden" id="timeRow">
-    <input type="datetime-local" id="timeInput">
-    <button class="btn" id="timeNow">回到現在</button>
+    <input type="datetime-local" id="timeInput" aria-label="設定時間">
+    <button class="btn hidden" id="timeReset">重置時間</button>
   </div>
 </header>
 
@@ -98,11 +126,17 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <main id="pageDist" class="hidden">
   <div class="bar">
-    <button class="btn" id="sortBtn">排列：距離 ▾</button>
-    <button class="btn" id="locBtn">📍 更新位置</button>
-    <button class="btn primary" id="addBtn">＋ 新增</button>
+    <button class="btn grow" id="locBtn"><svg class="i"><use href="#i-locate"/></svg>更新位置</button>
+    <button class="btn primary grow" id="addBtn"><svg class="i"><use href="#i-plus"/></svg>新增店家</button>
   </div>
-  <div class="hint" id="locHint">長按清單可以換排列方式。點 ☆ 設定喜愛程度（點一次加一顆，三顆後歸零）；有星星的店一小時內要開時，會在「能吃的店」用灰色先顯示。點店名可以修改。</div>
+  <div class="sortrow">排列
+    <div class="seg" id="sortSeg">
+      <button data-sort="dist">距離</button>
+      <button data-sort="cat">分類</button>
+      <button data-sort="love">喜愛</button>
+    </div>
+  </div>
+  <div class="hint" id="locHint">點店名可以修改。點星星設定喜愛程度，點一次加一顆，三顆後歸零。有星星的店開門前一小時，會先用灰色出現在「能吃的店」。</div>
   <div id="distList"></div>
   <div class="bar" style="margin-top:24px">
     <button class="btn" id="copyTodoBtn">複製待補資料的網址</button>
@@ -114,59 +148,71 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </main>
 
 <nav>
-  <button data-page="open" class="on"><b>🍱</b>能吃的店</button>
-  <button data-page="dist"><b>📍</b>全部店家</button>
+  <button data-page="open" class="on"><svg class="i"><use href="#i-bowl"/></svg>能吃的店</button>
+  <button data-page="dist"><svg class="i"><use href="#i-list"/></svg>全部店家</button>
 </nav>
 
-<dialog id="sortDlg"><form method="dialog" class="dlg menu">
-  <h2>排列方式</h2>
-  <button value="dist">按距離（近到遠）</button>
-  <button value="cat">按分類</button>
-  <button value="love">按喜愛程度</button>
-  <button value="cancel" style="color:var(--sub);border:0;text-align:center">取消</button>
-</form></dialog>
-
-<dialog id="addDlg"><form method="dialog" class="dlg">
-  <h2>新增店家</h2>
-  <label>貼上 Google 地圖的網址（或從 Google 地圖「分享」複製的整段文字）</label>
-  <textarea id="aUrl" placeholder="https://maps.app.goo.gl/..."></textarea>
-  <label>店名（分享文字裡有店名會自動帶入，沒有就自己填）</label>
-  <input id="aName" placeholder="例如：阿明麵店">
-  <div class="hint" style="margin-top:8px">網頁本身沒辦法讀 Google 地圖的營業時間跟位置，新增後會標成「待補資料」。按下面「複製待補資料的網址」傳給 Claude，補好後重新打開網頁就會自動更新，你設定的品項和星星會保留。</div>
-  <div class="row">
-    <button class="btn" value="cancel" formnovalidate>取消</button>
-    <button class="btn primary" value="add">新增</button>
+<dialog id="addDlg"><form id="addForm">
+  <div class="dlgtop">
+    <button type="button" class="btn grow" data-close>取消</button>
+    <button class="btn primary grow">新增</button>
+  </div>
+  <div class="dlg">
+    <h2>新增店家</h2>
+    <label for="aUrl">Google 地圖的網址（或從 Google 地圖「分享」複製的整段文字）</label>
+    <textarea id="aUrl" placeholder="https://maps.app.goo.gl/..."></textarea>
+    <label for="aName">店名（分享文字裡有店名會自動帶入）</label>
+    <input id="aName" placeholder="例如：阿明麵店">
+    <label for="aItems">我要吃的品項</label>
+    <textarea id="aItems" placeholder="例如：乾麵加蛋、餛飩湯"></textarea>
+    <div class="note hidden" id="aErr">請貼上網址或填店名。</div>
+    <div class="hint">新增後會標成「待補資料」。到全部店家最下面按「複製待補資料的網址」傳給 Claude，補好營業時間、位置和電話後，重新打開網頁就會更新，你填的品項和星星會保留。</div>
   </div>
 </form></dialog>
 
-<dialog id="dlg"><form method="dialog" class="dlg" id="editForm">
-  <h2 id="dlgTitle">修改店家</h2>
-  <label>店名</label><input id="fName" required>
-  <label>分類</label><input id="fCat" list="catList" placeholder="例如：麵食"><datalist id="catList"></datalist>
-  <label>喜愛程度</label>
-  <div class="stars" id="fLove">
-    <button type="button" data-v="0">不設</button><button type="button" data-v="1">★</button><button type="button" data-v="2">★★</button><button type="button" data-v="3">★★★</button>
+<dialog id="dlg"><form id="editForm">
+  <div class="dlgtop">
+    <button type="button" class="btn danger grow" id="delBtn">刪除</button>
+    <button type="button" class="btn grow" data-close>取消</button>
+    <button class="btn primary grow">儲存</button>
   </div>
-  <label>我要吃的品項（顯示成小字）</label><textarea id="fItems" placeholder="例如：乾麵加蛋、餛飩湯"></textarea>
-  <label>營業時間（例如 11:00-14:00, 17:00-20:30；公休寫「休息」；過午夜寫 17:00-01:30）</label>
-  <div class="hours" id="fHours"></div>
-  <div class="note" id="fNote"></div>
-  <label>Google 地圖連結</label><input id="fMap" placeholder="https://maps.app.goo.gl/...">
-  <div class="row">
-    <button class="btn danger" value="delete" id="delBtn">刪除</button>
-    <button class="btn" value="cancel" formnovalidate>取消</button>
-    <button class="btn primary" value="save">儲存</button>
+  <div class="dlg">
+    <h2>修改店家</h2>
+    <label for="fName">店名</label><input id="fName" required>
+    <div class="two">
+      <div><label for="fCat">分類</label><select id="fCat"></select><input id="fCatNew" class="custom hidden" placeholder="新分類名稱" aria-label="新分類名稱"></div>
+      <div><label for="fCat2">第二分類（上一層）</label><select id="fCat2"></select><input id="fCat2New" class="custom hidden" placeholder="例如：主食" aria-label="新的第二分類名稱"></div>
+    </div>
+    <label for="fItems">我要吃的品項</label><textarea id="fItems" placeholder="例如：乾麵加蛋、餛飩湯"></textarea>
+    <label for="fTel">電話</label><input id="fTel" type="tel" placeholder="例如：03 312 3456">
+    <label>營業時間（例如 11:00-14:00, 17:00-20:30；公休寫「休息」；過午夜寫 17:00-01:30）</label>
+    <div class="hours" id="fHours"></div>
+    <div class="note" id="fNote"></div>
+    <label for="fMap">Google 地圖連結</label><input id="fMap" placeholder="https://maps.app.goo.gl/...">
   </div>
 </form></dialog>
+
+<dialog id="askDlg"><div class="dlg">
+  <h2 id="askTitle"></h2><p id="askText"></p>
+  <div class="bar">
+    <button class="btn grow" id="askNo">取消</button>
+    <button class="btn danger solid grow" id="askYes"></button>
+  </div>
+</div></dialog>
 <input type="file" id="importFile" accept="application/json,.json" class="hidden">
 
 <script>
 const KEY='eatnow-v1', POSKEY='eatnow-pos', SORTKEY='eatnow-sort';
 const DAYS=['日','一','二','三','四','五','六'];
 const CAT_ORDER=['早餐','飯類便當','麵食','小吃','異國料理','速食','火鍋麻辣','健康餐','甜點','宵夜','待補資料'];
-const SORT_NAME={dist:'距離',cat:'分類',love:'喜愛程度'};
+// 第二分類（上一層）：沒有另外指定時，依分類帶出預設值
+const GROUP_ORDER=['早餐','主食','點心','宵夜','待補資料','未分類'];
+const GROUP_OF={'早餐':'早餐','飯類便當':'主食','麵食':'主食','異國料理':'主食','速食':'主食','火鍋麻辣':'主食','健康餐':'主食','小吃':'點心','甜點':'點心','宵夜':'宵夜','待補資料':'待補資料'};
+const SORTS=['dist','cat','love'];
+const $=id=>document.getElementById(id);
+const icon=(n,c='')=>`<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 let state={stores:[],deleted:[]};
-let mode='now', page='open', myPos=null, editingId=null, editLove=0, sortMode='dist';
+let mode='now', page='open', myPos=null, editingId=null, sortMode='dist', timeTouched=false;
 
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -200,10 +246,12 @@ function status(s,d){
   return {open:false,openIn};
 }
 function curDate(){
-  if(mode==='set'){const v=document.getElementById('timeInput').value;if(v)return new Date(v)}
+  if(mode==='set'&&timeTouched){const v=document.getElementById('timeInput').value;if(v)return new Date(v)}
   return new Date();
 }
-function catSort(a,b){const ia=CAT_ORDER.indexOf(a),ib=CAT_ORDER.indexOf(b);return (ia<0?90:ia)-(ib<0?90:ib)||a.localeCompare(b,'zh-Hant')}
+function orderSort(order,a,b){const ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?90:ia)-(ib<0?90:ib)||a.localeCompare(b,'zh-Hant')}
+const catSort=(a,b)=>orderSort(CAT_ORDER,a,b), groupSort=(a,b)=>orderSort(GROUP_ORDER,a,b);
+const catOf=s=>s.cat||'未分類', groupOf=s=>s.cat2||GROUP_OF[catOf(s)]||'未分類';
 function esc(t){return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function distKm(s){
   if(!myPos||s.lat==null)return null;
@@ -214,58 +262,71 @@ function distKm(s){
 function kmText(s){const k=distKm(s);if(k==null)return s.lat==null?'— km':'';return `${k<10?k.toFixed(1):Math.round(k)} km`}
 function byDist(a,b){return (distKm(a)??1e9)-(distKm(b)??1e9)||a.name.localeCompare(b.name,'zh-Hant')}
 function mapUrl(s){return s.map||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name)}`}
-function loveText(n){return n>0?'★'.repeat(n):'☆'}
+const stars=n=>[1,2,3].map(i=>`<svg class="st${i<=n?' on':''}" aria-hidden="true"><use href="#i-star"/></svg>`).join('');
+const telHref=t=>'tel:'+String(t).replace(/[^\d+*#,;]/g,'');
+// 依「第二分類 → 分類」兩層排出清單；rows 是 {s,html,dim}，dim 不算進家數
+function grouped(rows){
+  const tree={}; let h='';
+  for(const x of rows)((tree[groupOf(x.s)]??={})[catOf(x.s)]??=[]).push(x);
+  const count=l=>l.filter(x=>!x.dim).length;
+  for(const g of Object.keys(tree).sort(groupSort)){
+    const cats=Object.keys(tree[g]).sort(catSort);
+    h+=`<div class="group">${esc(g)}<span>${count(cats.flatMap(c=>tree[g][c]))}</span></div>`;
+    for(const c of cats){
+      if(!(cats.length===1&&c===g))h+=`<div class="cat">${esc(c)}<span>${count(tree[g][c])}</span></div>`;
+      h+=tree[g][c].map(x=>x.html).join('');
+    }
+  }
+  return h;
+}
 
 function card(s,st,{soon=false,showCat=false}={}){
   let badge='';
   if(s.todo) badge=`<span class="badge b-todo">待補資料</span>`;
-  else if(st.open) badge=st.closeIn<=30?`<span class="badge b-close">⚠️ 再 ${st.closeIn} 分鐘打烊</span>`:`<span class="badge b-open">營業中・到 ${hm(st.until)}</span>`;
+  else if(st.open) badge=st.closeIn<=30?`<span class="badge b-close">${icon('warn','s')}再 ${st.closeIn} 分鐘打烊</span>`:`<span class="badge b-open">營業中・到 ${hm(st.until)}</span>`;
   else if(soon) badge=`<span class="badge b-soon">再 ${fmt(st.openIn)}就開了</span>`;
   else badge=`<span class="badge b-shut">${st.openIn!=null&&st.openIn<1440?`休息中・${fmt(st.openIn)}後開`:'休息中'}</span>`;
   const love=s.love||0;
   return `<div class="card${soon?' soon':''}">
     <div class="main" data-edit="${s.id}">
-      <div class="top"><div class="name">${esc(s.name)}</div><div class="km">${kmText(s)}</div></div>
-      <div class="items${s.items?'':' empty'}">${s.items?esc(s.items):'（點這裡設定要吃的品項）'}</div>
-      <div class="meta">${badge}${showCat?`<span>${esc(s.cat)}</span>`:''}</div>
+      <div class="name">${esc(s.name)}</div>
+      <div class="items">${s.items?esc(s.items):'點這裡填要吃的品項'}</div>
+      <div class="meta">${badge}<span class="km">${kmText(s)}</span>${showCat?`<span>${esc(catOf(s))}</span>`:''}</div>
     </div>
     <div class="side">
-      <button class="love${love?'':' zero'}" data-love="${s.id}" aria-label="喜愛程度">${loveText(love)}</button>
-      <a class="iconbtn" href="${esc(mapUrl(s))}" target="_blank" rel="noopener" aria-label="地圖">🗺️</a>
+      <button class="love" data-love="${s.id}" aria-label="喜愛程度 ${love} 顆星，點一下加一顆">${stars(love)}</button>
+      <div class="acts">
+        ${s.tel?`<a class="iconbtn" href="${esc(telHref(s.tel))}" aria-label="打電話給${esc(s.name)}">${icon('tel')}</a>`:''}
+        <a class="iconbtn" href="${esc(mapUrl(s))}" target="_blank" rel="noopener" aria-label="開啟${esc(s.name)}的地圖">${icon('map')}</a>
+      </div>
     </div>
   </div>`;
 }
 
 function renderOpen(){
-  const d=curDate(), groups={};
+  const d=curDate(), rows=[];
   for(const s of state.stores){
     if(s.todo)continue;
     const st=status(s,d);
     const soon=!st.open&&(s.love||0)>0&&st.openIn!=null&&st.openIn<=60;
     if(!st.open&&!soon)continue;
-    (groups[s.cat||'未分類']??=[]).push({s,st,soon});
+    rows.push({s,dim:soon,html:card(s,st,{soon})});
   }
-  let h='';
-  for(const c of Object.keys(groups).sort(catSort)){
-    const list=groups[c].sort((x,y)=>(x.soon-y.soon)||((y.s.love||0)-(x.s.love||0))||byDist(x.s,y.s));
-    h+=`<div class="cat">${esc(c)}（${list.filter(x=>!x.soon).length}）</div>`+list.map(x=>card(x.s,x.st,{soon:x.soon})).join('');
-  }
-  document.getElementById('pageOpen').innerHTML=h||`<div class="empty-msg">週${DAYS[d.getDay()]} ${hm(d.getHours()*60+d.getMinutes())} 沒有店家營業 😴</div>`;
+  rows.sort((x,y)=>(x.dim-y.dim)||((y.s.love||0)-(x.s.love||0))||byDist(x.s,y.s));
+  const h=grouped(rows);
+  document.getElementById('pageOpen').innerHTML=h||`<div class="empty-msg">${icon('moon')}週${DAYS[d.getDay()]} ${hm(d.getHours()*60+d.getMinutes())} 沒有店家營業</div>`;
 }
 function renderDist(){
   const d=curDate(), list=[...state.stores];
-  document.getElementById('sortBtn').textContent=`排列：${SORT_NAME[sortMode]} ▾`;
+  document.querySelectorAll('#sortSeg button').forEach(b=>b.classList.toggle('on',b.dataset.sort===sortMode));
   let h='';
   if(sortMode==='cat'){
-    const groups={};
-    for(const s of list)(groups[s.cat||'未分類']??=[]).push(s);
-    for(const c of Object.keys(groups).sort(catSort))
-      h+=`<div class="cat">${esc(c)}（${groups[c].length}）</div>`+groups[c].sort(byDist).map(s=>card(s,status(s,d))).join('');
+    h=grouped(list.sort(byDist).map(s=>({s,html:card(s,status(s,d))})));
   }else if(sortMode==='love'){
     const groups={};
     for(const s of list)(groups[s.love||0]??=[]).push(s);
     for(const n of [3,2,1,0]) if(groups[n])
-      h+=`<div class="cat">${n?'★'.repeat(n):'還沒評'}（${groups[n].length}）</div>`+groups[n].sort(byDist).map(s=>card(s,status(s,d),{showCat:true})).join('');
+      h+=`<div class="group">${n?`<div>${stars(n)}</div>`:'還沒評'}<span>${groups[n].length}</span></div>`+groups[n].sort(byDist).map(s=>card(s,status(s,d),{showCat:true})).join('');
   }else{
     h=list.sort(byDist).map(s=>card(s,status(s,d),{showCat:true})).join('');
   }
@@ -289,20 +350,15 @@ function locate(manual){
 }
 document.getElementById('locBtn').onclick=()=>locate(true);
 
-// ---- 排列選單（點按鈕或長按清單）
-const sortDlg=document.getElementById('sortDlg');
-function openSort(){sortDlg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.value===sortMode));sortDlg.showModal()}
-sortDlg.addEventListener('close',()=>{if(SORT_NAME[sortDlg.returnValue]){sortMode=sortDlg.returnValue;lsSet(SORTKEY,sortMode);renderDist();window.scrollTo(0,0)}});
-document.getElementById('sortBtn').onclick=openSort;
-let pressTimer=null, pressXY=null, longPressed=false;
-const listEl=document.getElementById('distList');
-listEl.addEventListener('touchstart',e=>{
-  longPressed=false;const t=e.touches[0];pressXY=[t.clientX,t.clientY];
-  pressTimer=setTimeout(()=>{longPressed=true;if(navigator.vibrate)navigator.vibrate(15);openSort()},550);
-},{passive:true});
-listEl.addEventListener('touchmove',e=>{const t=e.touches[0];if(pressXY&&Math.hypot(t.clientX-pressXY[0],t.clientY-pressXY[1])>10)clearTimeout(pressTimer)},{passive:true});
-listEl.addEventListener('touchend',()=>clearTimeout(pressTimer));
-listEl.addEventListener('contextmenu',e=>{e.preventDefault();longPressed=true;openSort()});
+// ---- 排列
+$('sortSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;sortMode=b.dataset.sort;lsSet(SORTKEY,sortMode);renderDist()};
+
+// ---- 對話框：取消鈕、確認視窗
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+let askAction=null;
+function ask(title,text,yes,action){$('askTitle').textContent=title;$('askText').textContent=text;$('askYes').textContent=yes;askAction=action;$('askDlg').showModal()}
+$('askNo').onclick=()=>$('askDlg').close();
+$('askYes').onclick=()=>{$('askDlg').close();askAction()};
 
 // ---- events
 document.getElementById('modeSeg').onclick=e=>{
@@ -310,12 +366,13 @@ document.getElementById('modeSeg').onclick=e=>{
   mode=b.dataset.mode;
   document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.toggle('on',x===b));
   document.getElementById('timeRow').classList.toggle('hidden',mode!=='set');
-  if(mode==='set'&&!document.getElementById('timeInput').value) setInputNow();
+  if(!timeTouched)setInputNow();
   render();
 };
-function setInputNow(){const n=new Date();n.setMinutes(n.getMinutes()-n.getTimezoneOffset());document.getElementById('timeInput').value=n.toISOString().slice(0,16)}
-document.getElementById('timeInput').oninput=render;
-document.getElementById('timeNow').onclick=()=>{setInputNow();render()};
+function nowText(){const n=new Date();n.setMinutes(n.getMinutes()-n.getTimezoneOffset());return n.toISOString().slice(0,16)}
+function setInputNow(){timeTouched=false;$('timeInput').value=nowText();$('timeReset').classList.add('hidden')}
+$('timeInput').oninput=e=>{timeTouched=!!e.target.value&&e.target.value!==nowText();$('timeReset').classList.toggle('hidden',!timeTouched);render()};
+$('timeReset').onclick=()=>{setInputNow();render()};
 document.querySelector('nav').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;page=b.dataset.page;
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
@@ -325,7 +382,6 @@ document.querySelector('nav').onclick=e=>{
   window.scrollTo(0,0);
 };
 document.body.addEventListener('click',e=>{
-  if(longPressed&&e.target.closest('#distList')){longPressed=false;e.preventDefault();return}
   const lv=e.target.closest('[data-love]');
   if(lv){const s=state.stores.find(x=>x.id===lv.dataset.love);s.love=((s.love||0)+1)%4;save();render();return}
   const ed=e.target.closest('[data-edit]');
@@ -334,7 +390,7 @@ document.body.addEventListener('click',e=>{
 
 // ---- 新增（貼網址）
 const addDlg=document.getElementById('addDlg');
-document.getElementById('addBtn').onclick=()=>{document.getElementById('aUrl').value='';document.getElementById('aName').value='';addDlg.showModal()};
+document.getElementById('addBtn').onclick=()=>{$('addForm').reset();$('aErr').classList.add('hidden');addDlg.showModal();addDlg.scrollTop=0};
 document.getElementById('aUrl').addEventListener('input',e=>{
   const p=parseShare(e.target.value);
   if(p.name&&!document.getElementById('aName').value)document.getElementById('aName').value=p.name;
@@ -351,55 +407,75 @@ function parseShare(text){
   }
   return {url,name};
 }
-addDlg.addEventListener('close',()=>{
-  if(addDlg.returnValue!=='add')return;
+$('addForm').addEventListener('input',()=>$('aErr').classList.add('hidden'));
+$('addForm').addEventListener('submit',e=>{
+  e.preventDefault();
   const p=parseShare(document.getElementById('aUrl').value);
   const name=document.getElementById('aName').value.trim()||p.name||'新店家';
-  if(!p.url&&!document.getElementById('aName').value.trim())return;
-  state.stores.push({id:'u'+Date.now(),name,cat:'待補資料',items:'',love:0,lat:null,lng:null,map:p.url,hours:Array(7).fill(''),note:'營業時間跟位置待補',todo:true});
+  if(!p.url&&!$('aName').value.trim()){$('aErr').classList.remove('hidden');return}
+  state.stores.push({id:'u'+Date.now(),name,cat:'待補資料',items:$('aItems').value.trim(),love:0,lat:null,lng:null,map:p.url,hours:Array(7).fill(''),note:'營業時間、位置、電話待補',todo:true});
+  addDlg.close();
   save();render();
-  document.getElementById('locHint').textContent=`已新增「${name}」。按最下面「複製待補資料的網址」傳給 Claude 補營業時間。`;
+  document.getElementById('locHint').textContent=`已新增「${name}」。按最下面「複製待補資料的網址」傳給 Claude 補資料。`;
 });
 document.getElementById('copyTodoBtn').onclick=async()=>{
   const todo=state.stores.filter(s=>s.todo);
   if(!todo.length){alert('沒有待補資料的店家');return}
-  const txt='幫我補這些店的營業時間：\n'+todo.map(s=>`${s.name} ${s.map||''}`).join('\n');
+  const txt='幫我補這些店的營業時間、位置和電話：\n'+todo.map(s=>`${s.name} ${s.map||''}`).join('\n');
   try{await navigator.clipboard.writeText(txt);alert(`已複製 ${todo.length} 家，貼給 Claude 就可以`)}catch(e){prompt('複製下面文字：',txt)}
 };
 
 // ---- 修改
 const dlg=document.getElementById('dlg');
-function setLoveUI(v){editLove=v;document.querySelectorAll('#fLove button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v))}
-document.getElementById('fLove').onclick=e=>{const b=e.target.closest('button');if(b)setLoveUI(+b.dataset.v)};
+// 選單最後一項可以自己打新的名稱
+const NEW='__new';
+function fillSelect(sel,names,value){
+  sel.innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join('')+`<option value="${NEW}">自訂新名稱…</option>`;
+  setSelect(sel,value);
+}
+function setSelect(sel,value){sel.value=value;const n=$(sel.id+'New');n.value='';n.classList.add('hidden')}
+function readSelect(sel,fallback){return sel.value===NEW?($(sel.id+'New').value.trim()||fallback):sel.value}
+for(const id of ['fCat','fCat2'])$(id).addEventListener('change',e=>{
+  const n=$(id+'New'), on=e.target.value===NEW;n.classList.toggle('hidden',!on);if(on)n.focus();
+});
+// 換分類時，第二分類跟著帶出對應的上一層
+$('fCat').addEventListener('change',e=>{
+  const c=e.target.value;if(c===NEW)return;
+  setSelect($('fCat2'),GROUP_OF[c]||groupOf(state.stores.find(x=>x.cat===c)||{}));
+});
 function openEdit(id){
   editingId=id;
   const s=state.stores.find(x=>x.id===id);
   document.getElementById('fName').value=s.name;
-  document.getElementById('fCat').value=s.cat||'';
   document.getElementById('fItems').value=s.items||'';
   document.getElementById('fMap').value=s.map||'';
-  document.getElementById('fNote').textContent=s.note?('⚠️ '+s.note):'';
-  setLoveUI(s.love||0);
-  const cats=[...new Set([...CAT_ORDER,...state.stores.map(x=>x.cat).filter(Boolean)])];
-  document.getElementById('catList').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');
-  document.getElementById('fHours').innerHTML=[1,2,3,4,5,6,0].map(i=>`<span>週${DAYS[i]}</span><input data-day="${i}" value="${esc(s.hours[i])}">`).join('');
-  dlg.showModal();
+  document.getElementById('fNote').textContent=s.note||'';
+  $('fTel').value=s.tel||'';
+  const uniq=(base,get,sort)=>[...new Set([...base,...state.stores.map(get)])].sort(sort);
+  fillSelect($('fCat'),uniq(CAT_ORDER,catOf,catSort),catOf(s));
+  fillSelect($('fCat2'),uniq(GROUP_ORDER,groupOf,groupSort),groupOf(s));
+  document.getElementById('fHours').innerHTML=[1,2,3,4,5,6,0].map(i=>`<span>週${DAYS[i]}</span><input data-day="${i}" aria-label="週${DAYS[i]}營業時間" value="${esc(s.hours[i])}">`).join('');
+  dlg.showModal();dlg.scrollTop=0;
 }
-dlg.addEventListener('close',()=>{
-  const v=dlg.returnValue, s=state.stores.find(x=>x.id===editingId);
-  if(!s)return;
-  if(v==='delete'){
-    if(!confirm('確定刪除這家店？'))return;
+$('delBtn').onclick=()=>{
+  const s=state.stores.find(x=>x.id===editingId);if(!s)return;
+  ask('確定刪除這家店？',`「${s.name}」會從清單移除，品項和星星也會一起刪掉。`,'確定刪除',()=>{
     state.stores=state.stores.filter(x=>x!==s);state.deleted.push(s.id);
-  }else if(v==='save'){
-    const hours=Array(7).fill('');
-    document.querySelectorAll('#fHours input').forEach(x=>hours[+x.dataset.day]=x.value.trim());
-    const changedHours=hours.join('|')!==s.hours.join('|');
-    Object.assign(s,{name:document.getElementById('fName').value.trim()||s.name,cat:document.getElementById('fCat').value.trim()||'未分類',
-      items:document.getElementById('fItems').value.trim(),map:document.getElementById('fMap').value.trim(),hours,love:editLove,edited:true});
-    if(changedHours){s.note='';if(hours.some(Boolean))s.todo=false}
-  }else return;
-  save();render();
+    dlg.close();save();render();
+  });
+};
+$('editForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const s=state.stores.find(x=>x.id===editingId);if(!s)return;
+  const hours=Array(7).fill('');
+  document.querySelectorAll('#fHours input').forEach(x=>hours[+x.dataset.day]=x.value.trim());
+  const changedHours=hours.join('|')!==s.hours.join('|'), tel=$('fTel').value.trim();
+  const cat2=readSelect($('fCat2'),groupOf(s));
+  Object.assign(s,{name:$('fName').value.trim()||s.name,cat:readSelect($('fCat'),catOf(s)),cat2,
+    items:$('fItems').value.trim(),map:$('fMap').value.trim(),hours,edited:true});
+  if(tel||s.tel!=null)s.tel=tel;
+  if(changedHours){s.note='';if(hours.some(Boolean))s.todo=false}
+  dlg.close();save();render();
 });
 
 // ---- 備份
@@ -413,10 +489,10 @@ document.getElementById('importFile').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{const s=JSON.parse(await f.text());if(!s.stores)throw 0;state=normalize(s);save();render();alert('已匯入')}catch(err){alert('檔案格式不對')}
 };
-document.getElementById('resetBtn').onclick=async()=>{
-  if(!confirm('會清掉你改過的分類、品項、星星和新增的店，確定還原？'))return;
-  state={stores:await fetchDefault(),deleted:[]};save();render();
-};
+$('resetBtn').onclick=()=>ask('還原預設資料？','你改過的分類、品項、星星和新增的店都會清掉。','確定還原',async()=>{
+  let defs;try{defs=await fetchDefault()}catch(e){alert('讀不到預設資料，請確認網路後再試');return}
+  state={stores:defs,deleted:[]};save();render();
+});
 async function fetchDefault(){const r=await fetch('stores.json?'+Date.now());return r.json()}
 
 // 舊版資料轉換（favs → love）
@@ -425,27 +501,34 @@ function normalize(s){
   if(s.favs){for(const st of s.stores)if(s.favs.includes(st.id)&&!st.love)st.love=2;delete s.favs}
   return s;
 }
-// 把 stores.json 新補的店合併進來：待補的店換成正式資料（保留品項和星星），新的店加進去
+// 把 stores.json 新補的店合併進來：待補的店換成正式資料（保留品項、星星和電話），新的店加進去
+function kept(cur,d){
+  const k={items:cur.items||d.items,love:cur.love||0,todo:false,tel:cur.tel||d.tel};
+  if(cur.edited&&cur.cat!=='待補資料'){k.cat=cur.cat;k.cat2=cur.cat2}
+  else if(cur.cat2==='待補資料')k.cat2=d.cat2;
+  return k;
+}
 function merge(defs){
   let changed=false;
   const byId=new Map(state.stores.map(s=>[s.id,s]));
   for(const d of defs){
     const cur=byId.get(d.id);
     if(cur){
-      if(cur.todo||(!cur.edited&&JSON.stringify(cur.hours)!==JSON.stringify(d.hours))){Object.assign(cur,{...d,items:cur.items||d.items,love:cur.love||0,todo:false});changed=true}
+      if(cur.todo||(!cur.edited&&JSON.stringify(cur.hours)!==JSON.stringify(d.hours))){Object.assign(cur,{...d,...kept(cur,d)});changed=true}
+      if(cur.tel==null&&d.tel){cur.tel=d.tel;changed=true}
       if(cur.lat==null&&d.lat!=null){cur.lat=d.lat;cur.lng=d.lng;changed=true}
       continue;
     }
     if(state.deleted.includes(d.id))continue;
     const todo=state.stores.find(s=>s.todo&&d.src&&s.map&&s.map.trim()===d.src.trim());
-    if(todo){Object.assign(todo,{...d,items:todo.items,love:todo.love||0,todo:false});changed=true}
+    if(todo){Object.assign(todo,{...d,...kept(todo,d)});changed=true}
     else{state.stores.push({...d});changed=true}
   }
   if(changed)save();
 }
 
 (async()=>{
-  sortMode=lsGet(SORTKEY)||'dist';
+  sortMode=lsGet(SORTKEY);if(!SORTS.includes(sortMode))sortMode='dist';
   myPos=lsGet(POSKEY);
   const saved=lsGet(KEY);
   let defs=[];
@@ -454,7 +537,7 @@ function merge(defs){
   else state={stores:defs,deleted:[]};
   save();render();
   locate(false);
-  setInterval(()=>{if(mode==='now')render()},30000);
+  setInterval(()=>{if(mode==='now'||!timeTouched){if(!timeTouched&&document.activeElement!==$('timeInput'))setInputNow();render()}},30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){render()}});
 })();
 </script>
