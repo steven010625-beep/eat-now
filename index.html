@@ -451,11 +451,11 @@ function card(s,st,{soon=false,showCat=false}={}){
   else if(st.open) badge=st.closeIn<=60?`<span class="badge b-close">${icon('warn','s')}再 ${st.closeIn} 分鐘打烊</span>`:`<span class="badge b-open">營業中・到 ${hm(st.until)}</span>`;
   else if(soon) badge=`<span class="badge b-soon">再 ${fmt(st.openIn)}就開了</span>`;
   else badge=`<span class="badge b-shut">${st.openIn!=null&&st.openIn<1440?`休息中・${fmt(st.openIn)}後開`:'休息中'}</span>`;
-  const love=s.love||0;
+  const love=s.love||0, fav=isDrink(s)?drinkLines(s):esc(s.items);
   return `<div class="card${soon?' soon':''}">
     <div class="main" data-edit="${s.id}">
       <div class="name">${esc(s.name)}</div>
-      <div class="items">${(isDrink(s)?drinkLines(s):esc(s.items))||'點這裡填我的最愛'}</div>
+      ${fav?`<div class="items">${fav}</div>`:''}
       <div class="meta">${badge}<span class="km">${kmText(s)}</span>${showCat?`<span>${esc(isDrink(s)||groupOf(s)===catOf(s)?catOf(s):groupOf(s)+'・'+catOf(s))}</span>`:''}${s.est?.length?`<span class="est">${icon('alert','s')}${estText(s)}</span>`:''}</div>
     </div>
     <div class="side">
