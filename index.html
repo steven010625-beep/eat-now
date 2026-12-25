@@ -130,8 +130,6 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
 .opts{display:flex;gap:5px}
 .opts button{flex:1;min-width:0;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:8px;min-height:42px;padding:0;font-size:14.5px;white-space:nowrap}
 .opts button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
-.card .items b{font-weight:500;color:var(--accent);white-space:nowrap}
-.card .items span+b{margin-left:8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .two>div{min-width:0}
 .hours{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
@@ -446,7 +444,7 @@ const joinTaste=p=>[p.base,p.sugar+p.ice].filter(Boolean).join(' ');
 // 每杯一筆文字，存在 drinks:[{name}]；舊資料的 sugar/ice 接到文字後面
 const oldTaste=x=>(x.sugar==='1分'?'1分糖':x.sugar||'')+(x.ice==='正常'?'正常冰':x.ice||'');
 const drinksOf=s=>(s.drinks||[{name:s.items,sugar:s.sugar,ice:s.ice}]).map(x=>[x.name,oldTaste(x)].filter(Boolean).join(' ')).filter(Boolean);
-const drinkLines=s=>drinksOf(s).map(t=>{const p=splitTaste(t),k=p.sugar+p.ice;return `<div>${p.base?`<span>${esc(p.base)}</span>`:''}${k?`<b>${k}</b>`:''}</div>`}).join('');
+const drinkLines=s=>drinksOf(s).map(t=>`<div>${esc(t)}</div>`).join('');
 function card(s,st,{soon=false,showCat=false}={}){
   let badge='';
   if(s.todo) badge=`<span class="badge b-todo">待補資料</span>`;
