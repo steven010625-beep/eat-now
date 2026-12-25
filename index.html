@@ -106,6 +106,7 @@ button.cat{color:var(--accent);padding-left:12px}
 #trashList h2+.hint{margin-top:0}
 #trashList h2:not(:first-child){margin-top:22px}
 #trashList .cnt{font:500 13px var(--num);color:var(--sub)}
+#trashList h2 .btn.sm{margin-left:auto;min-height:34px;padding:0 10px;font-size:13.5px;font-weight:600}
 .trash .tn{flex:1;min-width:0}
 .trash .tn small{display:block;font-size:12.5px;color:var(--sub);margin-top:2px}
 .love{border:0;background:transparent;padding:6px 2px 8px 8px;display:flex;gap:2px}
@@ -362,7 +363,7 @@ const GROUP_OF={'早餐':'早餐','飯類便當':'主食','麵食':'主食','異
 const SORTS=['love','dist'];
 const $=id=>document.getElementById(id);
 const icon=(n,c='')=>`<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-let state={stores:[],deleted:[],trash:[]}, defs=[];
+let state={stores:[],deleted:[],trash:[],purged:[]}, defs=[];
 let mode='now', page='open', myPos=null, editingId=null, sortMode='love', timeTouched=false;
 
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
@@ -868,11 +869,20 @@ function renderTrash(){
   $('trashList').innerHTML=(todo.length?`<h2>待補資料 <span class="cnt">${todo.length}</span></h2>
       <div class="hint">新增後還沒補營業時間、位置和電話的店。跟 Claude 說「更新我的新增店家」就會補上；新增錯的按刪除，會移到下面的已刪除。</div>`
       +todo.map(s=>`<div class="trash"><div class="tn">${esc(s.name)}${s.items?`<small>${esc(s.items)}</small>`:''}</div><button class="btn" data-edittodo="${esc(s.id)}">修改</button><button class="btn danger" data-deltodo="${esc(s.id)}">刪除</button></div>`).join(''):'')
-    +`<h2>已刪除的店 <span class="cnt">${state.trash.length}</span></h2>`
+    +`<h2>已刪除的店 <span class="cnt">${state.trash.length}</span>${state.trash.length?'<button class="btn danger sm" data-purge>全部永久刪除</button>':''}</h2>`
     +(state.trash.map(s=>`<div class="trash"><div class="tn">${esc(s.name)}</div><button class="btn" data-restore="${esc(s.id)}">復原</button></div>`).join('')||'<div class="hint">沒有已刪除的店。</div>');
 }
 $('trashBtn').onclick=()=>{renderTrash();$('trashDlg').showModal()};
 $('trashList').onclick=e=>{
+  if(e.target.closest('[data-purge]')){
+    const n=state.trash.length;
+    ask(`永久刪除 ${n} 家店？`,'已刪除的店會全部清掉，之後不能復原，也不會再出現在這裡。待補資料和其他店不受影響。','永久刪除',()=>{
+      state.purged=[...new Set([...state.purged,...state.trash.map(s=>s.id)])];
+      state.deleted=[...new Set([...state.deleted,...state.trash.map(s=>s.id)])];
+      state.trash=[];save();render();renderTrash();
+    });
+    return;
+  }
   const dt=e.target.closest('[data-deltodo]');
   if(dt){const s=state.stores.find(x=>x.id===dt.dataset.deltodo);if(!s)return;
     state.stores=state.stores.filter(x=>x!==s);state.deleted.push(s.id);state.trash.unshift(s);save();render();renderTrash();return}
@@ -920,6 +930,7 @@ function merge3(base,mine,theirs){
   }
   const live=new Set(out.stores.map(s=>s.id));
   out.deleted=[...new Set([...(theirs.deleted||[]),...(mine.deleted||[]),...out.trash.map(s=>s.id)])].filter(id=>!live.has(id));
+  out.purged=[...new Set([...(theirs.purged||[]),...(mine.purged||[])])].filter(id=>!live.has(id));
   return out;
 }
 const BKERR={
@@ -1044,7 +1055,7 @@ async function fetchDefault(){const r=await fetch('stores.json?'+Date.now());ret
 
 // 舊版資料轉換（favs → love）
 function normalize(s){
-  s.deleted??=[];s.trash??=[];
+  s.deleted??=[];s.trash??=[];s.purged??=[]; // purged：永久清掉的店，不會再出現在已刪除
   if(s.favs){for(const st of s.stores)if(s.favs.includes(st.id)&&!st.love)st.love=2;delete s.favs}
   return s;
 }
@@ -1073,7 +1084,7 @@ function merge(defs){
       continue;
     }
     if(state.deleted.includes(d.id)){
-      if(!state.trash.some(s=>s.id===d.id)){state.trash.push(structuredClone(d));changed=true} // 舊版刪掉的店也能復原
+      if(!state.trash.some(s=>s.id===d.id)&&!state.purged.includes(d.id)){state.trash.push(structuredClone(d));changed=true} // 舊版刪掉的店也能復原
       continue;
     }
     if(d.src&&state.trash.some(s=>s.map&&s.map.trim()===d.src.trim()))continue;
