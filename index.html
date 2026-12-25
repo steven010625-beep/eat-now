@@ -85,6 +85,24 @@ button.cat{color:var(--accent);padding-left:12px}
 .iconbtn{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--accent);text-decoration:none}
 .iconbtn:active{background:var(--accent-soft)}
 .iconbtn.del{color:var(--danger);cursor:pointer}
+.toolhead{font-size:16px;margin:28px 0 8px}
+.datalist{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.toolitem{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 14px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font-size:15.5px;text-align:left}
+.toolitem:last-child{border-bottom:0}
+.toolitem:active{background:var(--accent-soft)}
+.toolitem>.i:first-child{color:var(--accent)}
+.toolitem .tname{flex:1}
+.toolitem .tval{font-size:13.5px;color:var(--sub)}
+.toolitem .tval.bad{color:var(--danger);font-weight:600}
+.toolitem .tgo{transform:rotate(-90deg);color:var(--sub);width:16px;height:16px}
+.adv{margin-top:12px}
+.adv summary{cursor:pointer;color:var(--sub);font-size:14px;padding:10px 0;min-height:44px;display:flex;align-items:center;gap:6px;list-style:none}
+.adv summary::-webkit-details-marker{display:none}
+.adv summary::before{content:"▸";transition:transform .15s}
+.adv[open] summary::before{transform:rotate(90deg)}
+.danger-zone{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}
+.todohead{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;margin:14px 0 6px;color:var(--warn)}
+.todohead span{font:500 13px var(--num);color:var(--sub)}
 .love{border:0;background:transparent;padding:6px 2px 8px 8px;display:flex;gap:2px}
 .st{width:18px;height:18px;fill:none;stroke:#5a6d8c;stroke-width:1.6;stroke-linejoin:round}
 .st.on{fill:var(--star);stroke:var(--star)}
@@ -174,6 +192,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/></symbol>
   <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path stroke-width="2.8" d="M9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9.5 4.25 4.25 0 0 0 7 18Z"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200l-5.600 3.100L7.600 14 3 9.600l6.300-.8Z"/></symbol>
 </svg>
 <header>
@@ -212,14 +231,21 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
   <div class="searchrow"><input type="search" id="q" placeholder="搜尋店名、分類或我的最愛" aria-label="搜尋店家" autocomplete="off" enterkeyhint="search"></div>
   <div class="hint" id="dbHint">這裡是全部店家的資料庫，點店名可以修改或刪除。點星星設定喜愛程度，點一次加一顆，三顆後歸零。公里數是開車路程，會把你的大概位置傳給 OpenStreetMap 路線服務計算；查不到時顯示「直線」距離。</div>
   <div id="distList"></div>
-  <div class="bar" style="margin-top:24px">
-    <button class="btn" id="bkBtn">備份與同步</button>
-    <button class="btn" id="copyTodoBtn">複製待補資料的網址</button>
-    <button class="btn" id="trashBtn">已刪除的店</button>
-    <button class="btn" id="exportBtn">匯出備份</button>
-    <button class="btn" id="importBtn">匯入備份</button>
-    <button class="btn danger" id="resetBtn">還原預設資料</button>
+  <h2 class="toolhead">資料管理</h2>
+  <div class="datalist">
+    <button class="toolitem" id="bkBtn"><svg class="i"><use href="#i-cloud"/></svg><span class="tname">備份與同步</span><span class="tval" id="bkVal"></span><svg class="i tgo"><use href="#i-chev"/></svg></button>
+    <button class="toolitem" id="trashBtn"><svg class="i"><use href="#i-trash"/></svg><span class="tname">已刪除的店</span><span class="tval" id="trashVal"></span><svg class="i tgo"><use href="#i-chev"/></svg></button>
   </div>
+  <details class="adv">
+    <summary>進階（匯出、匯入、還原）</summary>
+    <div class="bar">
+      <button class="btn" id="exportBtn">匯出備份</button>
+      <button class="btn" id="importBtn">匯入備份</button>
+    </div>
+    <div class="hint">有開「備份與同步」的話通常用不到。匯出是把資料存成檔案，匯入是從檔案還原。</div>
+    <div class="bar danger-zone"><button class="btn danger" id="resetBtn">還原預設資料</button></div>
+    <div class="hint">會清掉你改過的分類、我的最愛、星星、新增和刪除的店。</div>
+  </details>
   <div class="hint">修改的內容存在這台裝置的瀏覽器裡。開啟「備份與同步」後，會存到你的私人 GitHub，並和其他貼了金鑰的裝置同步。</div>
 </main>
 
@@ -552,7 +578,10 @@ function renderDist(){
       ||`<div class="empty-msg">找不到「${esc($('q').value.trim())}」</div>`;
     return;
   }
-  $('distList').innerHTML=grouped([...state.stores].sort(byDist).map(s=>({s,html:card(s,status(s,d))})));
+  const todo=state.stores.filter(s=>s.todo);
+  $('distList').innerHTML=(todo.length?`<div class="todohead">${icon('alert','s')}待補資料<span>${todo.length}</span></div><div class="hint" style="margin-top:0">跟 Claude 說「更新我的新增店家」就會補上營業時間、位置和電話；新增錯的按紅色垃圾桶刪掉。</div>`+todo.map(s=>card(s,status(s,d))).join(''):'')
+    +grouped(state.stores.filter(s=>!s.todo).sort(byDist).map(s=>({s,html:card(s,status(s,d))})));
+  paintTools();
 }
 $('q').oninput=()=>renderDist();
 $('q').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}; // 按搜尋收起鍵盤
@@ -699,12 +728,6 @@ $('addForm').addEventListener('submit',e=>{
   save();render();
   $('dbHint').textContent=`已新增「${name}」。跟 Claude 說「更新我的新增店家」就會幫你補資料。`;
 });
-document.getElementById('copyTodoBtn').onclick=async()=>{
-  const todo=state.stores.filter(s=>s.todo);
-  if(!todo.length){alert('沒有待補資料的店家');return}
-  const txt='幫我補這些店的營業時間、位置和電話：\n'+todo.map(s=>`${s.name} ${s.map||''}`).join('\n');
-  try{await navigator.clipboard.writeText(txt);alert(`已複製 ${todo.length} 家，貼給 Claude 就可以`)}catch(e){prompt('複製下面文字：',txt)}
-};
 
 // ---- 修改
 const dlg=document.getElementById('dlg');
@@ -896,10 +919,18 @@ async function bkApi(token,opt={}){
   return {status:res.status,ok:res.ok,limited:res.headers.get('x-ratelimit-remaining')==='0'||res.headers.has('retry-after'),data:await res.json().catch(()=>({}))};
 }
 function bkSet(st,msg=''){bkState=st;bkMsg=msg;bkRender()}
+// 資料管理：同步狀態、已刪除幾家
+function ago(t){const m=Math.round((Date.now()-t)/60000);return m<1?'剛剛':m<60?`${m} 分鐘前`:m<1440?`${Math.round(m/60)} 小時前`:`${Math.round(m/1440)} 天前`}
+function paintTools(){
+  const v=$('bkVal'),stop=bkState==='stop';
+  v.textContent=!bk?'未開啟':stop?'停住了，點這裡處理':bkBusy?'同步中…':bk.at?`已開啟・${ago(bk.at)}同步`:'已開啟';
+  v.classList.toggle('bad',!bk||stop);
+  const n=state.trash.length;$('trashBtn').classList.toggle('hidden',!n);$('trashVal').textContent=`${n} 家`;
+}
 function bkRender(){
   const stop=bkState==='stop';
   $('bkWarn').classList.toggle('hidden',!(bk&&stop));
-  $('bkBtn').textContent='備份與同步：'+(!bk?'未開啟':stop?'停住了':'已開啟');
+  paintTools();
   $('bkSetup').classList.toggle('hidden',!!bk&&!stop);
   $('bkOn').classList.toggle('hidden',!bk);
   const at=bk?.at?`上次同步：${new Date(bk.at).toLocaleString('zh-TW',{dateStyle:'short',timeStyle:'short'})}。`:'';
