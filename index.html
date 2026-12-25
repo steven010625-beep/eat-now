@@ -84,6 +84,7 @@ button.cat{color:var(--accent);padding-left:12px}
 .acts{display:flex;gap:6px}
 .iconbtn{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--accent);text-decoration:none}
 .iconbtn:active{background:var(--accent-soft)}
+.iconbtn.del{color:var(--danger);cursor:pointer}
 .love{border:0;background:transparent;padding:6px 2px 8px 8px;display:flex;gap:2px}
 .st{width:18px;height:18px;fill:none;stroke:#5a6d8c;stroke-width:1.6;stroke-linejoin:round}
 .st.on{fill:var(--star);stroke:var(--star)}
@@ -172,6 +173,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/></symbol>
   <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path stroke-width="2.8" d="M9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200l-5.600 3.100L7.600 14 3 9.600l6.300-.8Z"/></symbol>
 </svg>
 <header>
@@ -234,14 +236,14 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
   </div>
   <div class="dlg">
     <h2>新增店家</h2>
-    <label for="aUrl">Google 地圖的網址（或從 Google 地圖「分享」複製的整段文字）</label>
+    <label for="aUrl">Google 地圖的網址（可不填，只填店名也可以）</label>
     <textarea id="aUrl" placeholder="https://maps.app.goo.gl/..."></textarea>
     <label for="aName">店名（分享文字裡有店名會自動帶入）</label>
     <input id="aName" placeholder="例如：阿明麵店">
     <label for="aItems">我的最愛</label>
     <textarea id="aItems" placeholder="例如：乾麵加蛋、餛飩湯"></textarea>
     <div class="note hidden" id="aErr">請貼上網址或填店名。</div>
-    <div class="hint">新增後會標成「待補資料」。到全部店家最下面按「複製待補資料的網址」傳給 Claude，補好營業時間、位置和電話後，重新打開網頁就會更新，你填的我的最愛和星星會保留。</div>
+    <div class="hint">新增後會標成「待補資料」。同步之後跟 Claude 說「更新我的新增店家」，Claude 會用店名或網址到 Google 地圖查營業時間、位置和電話補上；重新打開網頁就會更新，你填的我的最愛和星星會保留。</div>
   </div>
 </form></dialog>
 
@@ -491,6 +493,7 @@ function card(s,st,{soon=false,showCat=false}={}){
     <div class="side">
       <button class="love" data-love="${s.id}" aria-label="喜愛程度 ${love} 顆星，點一下加一顆">${stars(love)}</button>
       <div class="acts">
+        ${s.todo?`<button class="iconbtn del" data-del="${s.id}" aria-label="刪除${esc(s.name)}">${icon('trash')}</button>`:''}
         ${s.tel?`<a class="iconbtn" href="${esc(telHref(s.tel))}" aria-label="打電話給${esc(s.name)}">${icon('tel')}</a>`:''}
         <a class="iconbtn" href="${esc(mapUrl(s))}" target="_blank" rel="noopener" aria-label="開啟${esc(s.name)}的地圖">${icon('map')}</a>
       </div>
@@ -660,6 +663,8 @@ document.body.addEventListener('click',e=>{
     if(lv.closest('#pickDlg'))$('pickCard').innerHTML=card(s,status(s,curDate()),{showCat:true}); // 選店視窗裡的星星也跟著變
     return;
   }
+  const del=e.target.closest('[data-del]');
+  if(del){editingId=del.dataset.del;$('delBtn').onclick();return}
   const ed=e.target.closest('[data-edit]');
   if(ed)openEdit(ed.dataset.edit);
 },true);
@@ -692,7 +697,7 @@ $('addForm').addEventListener('submit',e=>{
   state.stores.push({id:'u'+Date.now(),name,cat:'待補資料',items:$('aItems').value.trim(),love:0,lat:null,lng:null,map:p.url,hours:Array(7).fill(''),note:'營業時間、位置、電話待補',todo:true});
   addDlg.close();
   save();render();
-  $('dbHint').textContent=`已新增「${name}」。按最下面「複製待補資料的網址」傳給 Claude 補資料。`;
+  $('dbHint').textContent=`已新增「${name}」。跟 Claude 說「更新我的新增店家」就會幫你補資料。`;
 });
 document.getElementById('copyTodoBtn').onclick=async()=>{
   const todo=state.stores.filter(s=>s.todo);
