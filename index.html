@@ -140,6 +140,16 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
 .hours{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
 .hours span{font-size:14px}
 .note{font-size:13px;color:var(--warn);margin-top:8px;line-height:1.5}
+.empty-msg.short{padding:28px 10px 18px}
+.subhead{font-size:14px;font-weight:600;color:var(--sub);margin:0 0 8px}
+.posage{display:flex;align-items:center;gap:6px;width:100%;margin-top:8px;border:0;background:transparent;color:var(--sub);font-size:13px;padding:2px 0;min-height:30px;text-align:left}
+.posage.old{color:var(--warn)}
+.searchrow{margin:4px 0 10px}
+.searchrow input{width:100%;font-family:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);min-height:44px}
+.pickbar{margin:0 0 10px}
+.pickbar .btn{width:100%}
+#pickDlg{width:min(420px,calc(100vw - 24px))}
+#pickDlg .card{margin:10px 0 4px}
 #askDlg{width:min(340px,calc(100vw - 40px))}
 #askDlg p{margin:6px 0 18px;line-height:1.6;color:var(--sub)}
 </style>
@@ -157,6 +167,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.500 22 20.500H2Z"/><path d="M12 10v5M12 17.700v.1"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path stroke-width="2.8" d="M9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200l-5.600 3.100L7.600 14 3 9.600l6.300-.8Z"/></symbol>
 </svg>
 <header>
@@ -176,6 +187,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
     <input type="datetime-local" id="timeInput" aria-label="設定時間">
     <button class="btn hidden" id="timeReset">重置時間</button>
   </div>
+  <button class="posage hidden" id="posAge"></button>
   <button class="bkwarn hidden" id="bkWarn"><svg class="i"><use href="#i-alert"/></svg>同步停住了，點這裡處理</button>
 </header>
 
@@ -192,6 +204,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
   <div class="bar">
     <button class="btn primary grow" id="addBtn"><svg class="i"><use href="#i-plus"/></svg>新增店家</button>
   </div>
+  <div class="searchrow"><input type="search" id="q" placeholder="搜尋店名、分類或我的最愛" aria-label="搜尋店家" autocomplete="off" enterkeyhint="search"></div>
   <div class="hint" id="dbHint">這裡是全部店家的資料庫，點店名可以修改或刪除。點星星設定喜愛程度，點一次加一顆，三顆後歸零。公里數是開車路程，會把你的大概位置傳給 OpenStreetMap 路線服務計算；查不到時顯示「直線」距離。</div>
   <div id="distList"></div>
   <div class="bar" style="margin-top:24px">
@@ -283,6 +296,15 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
     </div>
   </div>
 </dialog>
+
+<dialog id="pickDlg"><div class="dlg">
+  <h2>就吃這家吧</h2>
+  <div id="pickCard"></div>
+  <div class="bar">
+    <button class="btn grow" data-close>關閉</button>
+    <button class="btn primary grow" id="pickAgain"><svg class="i"><use href="#i-dice"/></svg>再選一次</button>
+  </div>
+</div></dialog>
 
 <dialog id="askDlg"><div class="dlg">
   <h2 id="askTitle"></h2><p id="askText"></p>
@@ -502,18 +524,62 @@ function renderOpen(name){
     document.querySelectorAll('.chips').forEach(x=>x.scrollLeft=pos[x.dataset.row]||0);
     document.querySelectorAll('#sortSeg button').forEach(b=>b.classList.toggle('on',b.dataset.sort===sortMode));
   }
-  $(drink?'pageDrink':'pageOpen').innerHTML=list.map(x=>card(x.s,x.st,{soon:x.soon,showCat:true})).join('')
-    ||`<div class="empty-msg">${icon('moon')}週${DAYS[d.getDay()]} ${hm(d.getHours()*60+d.getMinutes())} 沒有${drink?'飲料店':'店家'}營業</div>`;
+  pickList=list.filter(x=>!x.soon).map(x=>x.s);
+  let h=list.map(x=>card(x.s,x.st,{soon:x.soon,showCat:true})).join('');
+  if(h&&pickList.length>1)h=`<div class="pickbar"><button class="btn" data-pick>${icon('dice')}幫我選一家</button></div>`+h;
+  if(!h){
+    // 沒有店營業：列出接下來最快開門的幾家
+    const next=state.stores.filter(s=>!s.todo&&isDrink(s)===drink).map(s=>({s,st:status(s,d)}))
+      .filter(x=>x.st.openIn!=null).sort((x,y)=>x.st.openIn-y.st.openIn||byDist(x.s,y.s)).slice(0,5);
+    h=`<div class="empty-msg${next.length?' short':''}">${icon('moon')}週${DAYS[d.getDay()]} ${hm(d.getHours()*60+d.getMinutes())} 沒有${drink?'飲料店':'店家'}營業</div>`
+      +(next.length?`<div class="subhead">最快開門的店</div>`+next.map(x=>card(x.s,x.st,{showCat:true})).join(''):'');
+  }
+  $(drink?'pageDrink':'pageOpen').innerHTML=h;
 }
+// 搜尋：比對店名、分類和我的最愛，不分大小寫、忽略空白
+const norm=t=>String(t||'').toLowerCase().replace(/\s+/g,'');
 function renderDist(){
-  const d=curDate();
+  const d=curDate(), q=norm($('q').value);
+  if(q){
+    const hit=state.stores.filter(s=>norm([s.name,catOf(s),groupOf(s),s.items,...drinksOf(s)].join('|')).includes(q)).sort(byDist);
+    $('distList').innerHTML=hit.map(s=>card(s,status(s,d),{showCat:true})).join('')
+      ||`<div class="empty-msg">找不到「${esc($('q').value.trim())}」</div>`;
+    return;
+  }
   $('distList').innerHTML=grouped([...state.stores].sort(byDist).map(s=>({s,html:card(s,status(s,d))})));
 }
+$('q').oninput=()=>renderDist();
+$('q').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}; // 按搜尋收起鍵盤
+// 幫我選一家：從營業中的店隨機挑，星星越多機會越大（0 顆算 1 份，3 顆算 4 份）
+let pickList=[], pickedId=null;
+function pickOne(){
+  const pool=pickList.length>1?pickList.filter(s=>s.id!==pickedId):pickList; // 再選一次不會選到同一家
+  if(!pool.length)return;
+  let r=Math.random()*pool.reduce((n,s)=>n+(s.love||0)+1,0), s=pool[pool.length-1];
+  for(const x of pool){r-=(x.love||0)+1;if(r<0){s=x;break}}
+  pickedId=s.id;
+  $('pickCard').innerHTML=card(s,status(s,curDate()),{showCat:true});
+  if(!$('pickDlg').open)$('pickDlg').showModal();
+}
+$('pickAgain').onclick=pickOne;
+$('pickDlg').addEventListener('click',e=>{if(e.target===$('pickDlg'))$('pickDlg').close()}); // 點外面關閉
+// 位置是多久以前定的；超過 30 分鐘換成提醒顏色
+function renderPosAge(){
+  const el=$('posAge');
+  el.classList.toggle('hidden',page==='dist'||!myPos);
+  if(!myPos)return;
+  const min=myPos.at?Math.floor((Date.now()-myPos.at)/60000):null, old=min==null||min>=30;
+  const ago=min<1?'剛剛':min<60?`${min} 分鐘前`:min<1440?`${Math.floor(min/60)} 小時前`:`${Math.floor(min/1440)} 天前`;
+  el.classList.toggle('old',old);
+  el.innerHTML=icon('locate','s')+(min==null?'不確定位置是什麼時候定的':`位置是${min<1?'':' '}${ago}定的`)+(old?'・點這裡重新定位':'');
+}
+$('posAge').onclick=()=>locate(true);
 function render(){
   const d=curDate();
   document.getElementById('clock').textContent=`週${DAYS[d.getDay()]} ${hm(d.getHours()*60+d.getMinutes())}`;
   // 只畫目前看的那一頁；切換分頁時會再畫
   if(page==='dist')renderDist();else renderOpen(page);
+  renderPosAge();
 }
 
 // ---- 位置
@@ -522,7 +588,7 @@ function locate(manual){
   if(!navigator.geolocation){if(manual)hint.textContent='這個瀏覽器不能取得位置。';return}
   if(manual)hint.textContent='正在取得位置…';
   navigator.geolocation.getCurrentPosition(p=>{
-    myPos={lat:p.coords.latitude,lng:p.coords.longitude};lsSet(POSKEY,myPos);
+    myPos={lat:p.coords.latitude,lng:p.coords.longitude,at:Date.now()};lsSet(POSKEY,myPos);
     if(road&&distKm(road)>0.1)road=null;
     if(manual){hint.textContent='位置已更新。';setTimeout(()=>hint.classList.add('hidden'),3000)}render();updateRoad();
   },()=>{if(manual)hint.textContent='取得位置失敗：請到 設定 → Safari → 位置 允許，或再按一次。'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
@@ -574,8 +640,13 @@ document.body.addEventListener('click',e=>{
     else{const k=fo.dataset.fold;opened.has(k)?opened.delete(k):opened.add(k)}
     lsSet(FOLDKEY,[...opened]);render();return;
   }
+  if(e.target.closest('[data-pick]')){pickedId=null;pickOne();return}
   const lv=e.target.closest('[data-love]');
-  if(lv){const s=state.stores.find(x=>x.id===lv.dataset.love);s.love=((s.love||0)+1)%4;save();render();return}
+  if(lv){
+    const s=state.stores.find(x=>x.id===lv.dataset.love);s.love=((s.love||0)+1)%4;save();render();
+    if(lv.closest('#pickDlg'))$('pickCard').innerHTML=card(s,status(s,curDate()),{showCat:true}); // 選店視窗裡的星星也跟著變
+    return;
+  }
   const ed=e.target.closest('[data-edit]');
   if(ed)openEdit(ed.dataset.edit);
 },true);
