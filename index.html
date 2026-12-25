@@ -7,6 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="吃什麼">
 <meta name="theme-color" content="#070c16">
@@ -33,7 +34,7 @@ button{font-family:inherit;cursor:pointer}
 .i.s{width:14px;height:14px}
 header{background:var(--bg);margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
 h1{font-size:19px;margin:0 0 9px;display:flex;align-items:center;gap:8px}
-h1 .i{width:24px;height:24px;color:var(--accent)}
+h1 .logo{width:30px;height:30px;border-radius:7px;flex:none}
 h1 .clock{font:500 14px var(--num);color:var(--accent);margin-left:auto}
 .seg{display:flex;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:3px;gap:3px}
 .seg button{flex:1;border:0;background:transparent;padding:9px 6px;border-radius:5px;font-size:15px;color:var(--sub)}
@@ -58,7 +59,12 @@ button.cat{color:var(--accent);padding-left:12px}
 .card .name{font-size:16px;font-weight:600;line-height:1.35}
 .card .items{font-size:13px;color:var(--sub);margin-top:3px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 .card .items.clamp{max-height:2.9em;overflow:hidden}
-.more{border:0;background:transparent;color:var(--accent);font-size:13px;font-weight:600;padding:4px 0;min-height:28px;display:inline-flex;align-items:center;gap:3px;cursor:pointer}
+/* 展開鍵疊在最後一行的右邊，不另外佔一行；::before 把可以點的範圍加大 */
+.fav{position:relative}
+.more{position:absolute;right:0;bottom:0;border:0;background:linear-gradient(90deg,transparent,var(--card) 20px);color:var(--accent);font-size:13px;font-weight:600;line-height:1.45;padding:0 2px 0 28px;display:inline-flex;align-items:center;gap:3px;cursor:pointer}
+.more::before{content:"";position:absolute;inset:-14px -8px -8px 0}
+/* 展開後在文字最後留位置給「收合」，放不下才換行 */
+.items.open:not(:has(>div))::after,.items.open>div:last-child::after{content:"";display:inline-block;width:62px;height:1px}
 .more::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg);margin-left:3px}
 .more.up::after{transform:translateY(1px) rotate(-135deg)}
 .card .meta{font-size:12.5px;color:var(--sub);margin-top:7px;display:flex;flex-wrap:wrap;gap:5px 9px;align-items:center}
@@ -137,6 +143,8 @@ button.cat{color:var(--accent);padding-left:12px}
 .chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:0 14px;min-height:40px;font-size:14.5px;white-space:nowrap}
 .chips button span{font:500 12.5px var(--num);color:var(--sub);margin-left:5px}
 .chips button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.chips .draw{display:inline-flex;align-items:center;gap:6px;border-color:var(--accent);color:var(--accent);font-weight:600}
+.chips .draw .i{width:18px;height:18px}
 .chips.sub button{background:transparent;min-height:36px;font-size:13.5px}
 .chips.sub button[aria-pressed=true]{background:var(--accent-soft)}
 .hint{font-size:13px;color:var(--sub);margin:8px 0 10px;line-height:1.55}
@@ -182,8 +190,6 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
 .qclear{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--sub);font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center}
 .qclear:active{background:var(--accent-soft);color:var(--ink)}
 .searchrow input{width:100%;font-family:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);min-height:44px}
-.pickbar{margin:0 0 10px}
-.pickbar .btn{width:100%}
 #pickDlg{width:min(420px,calc(100vw - 24px))}
 #pickDlg .card{margin:10px 0 4px}
 #askDlg{width:min(340px,calc(100vw - 40px))}
@@ -209,7 +215,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200l-5.600 3.100L7.600 14 3 9.600l6.300-.8Z"/></symbol>
 </svg>
 <header>
-  <h1><svg class="i"><use href="#i-bowl"/></svg>現在吃什麼 <button class="posage" id="posAge"></button><span class="clock" id="clock"></span></h1>
+  <h1><img class="logo" src="icons/icon-192.png" alt="" width="30" height="30">現在吃什麼 <button class="posage" id="posAge"></button><span class="clock" id="clock"></span></h1>
   <div class="toolrow">
     <div class="seg" id="modeSeg" role="group" aria-label="時間">
       <button data-mode="now" class="on">現在</button>
@@ -341,7 +347,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
   <div id="pickCard"></div>
   <div class="bar">
     <button class="btn grow" data-close>關閉</button>
-    <button class="btn primary grow" id="pickAgain"><svg class="i"><use href="#i-dice"/></svg>再選一次</button>
+    <button class="btn primary grow" id="pickAgain"><svg class="i"><use href="#i-dice"/></svg>再抽一次</button>
   </div>
 </div></dialog>
 
@@ -354,6 +360,8 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
 </div></dialog>
 
 <script>
+// 網頁版本：每次改版都要加大，開著舊版的裝置才會自動更新
+const VER=2026122601;
 const KEY='eatnow-v1', POSKEY='eatnow-pos', SORTKEY='eatnow-sort2';
 const DAYS=['日','一','二','三','四','五','六'];
 const CAT_ORDER=['早餐','飯類便當','麵食','小吃','異國料理','速食','火鍋麻辣','健康餐','甜點','宵夜','手搖飲','紅茶冰','果汁冰飲','待補資料'];
@@ -520,7 +528,7 @@ function card(s,st,{soon=false,showCat=false}={}){
   return `<div class="card${soon?' soon':''}">
     <div class="main" data-edit="${s.id}">
       <div class="name">${esc(s.name)}</div>
-      ${fav?`<div class="items" data-items="${s.id}">${fav}</div><button type="button" class="more hidden" data-more="${s.id}"></button>`:''}
+      ${fav?`<div class="fav"><div class="items" data-items="${s.id}">${fav}</div><button type="button" class="more hidden" data-more="${s.id}"></button></div>`:''}
       <div class="meta">${badge}<span class="km">${kmText(s)}</span>${showCat?`<span>${esc(isDrink(s)||groupOf(s)===catOf(s)?catOf(s):groupOf(s)+'・'+catOf(s))}</span>`:''}${s.est?.length?`<span class="est">${icon('alert','s')}${estText(s)}</span>`:''}</div>
     </div>
     <div class="side">
@@ -538,8 +546,9 @@ function card(s,st,{soon=false,showCat=false}={}){
 const pick={open:{g:'',c:''},drink:{g:'飲料',c:''}};
 // 喜愛優先：星星多的在前，一樣多就近的在前；還沒開的店永遠排最後
 const listSort=(x,y)=>(x.soon-y.soon)||(sortMode==='love'?(y.s.love||0)-(x.s.love||0):0)||byDist(x.s,y.s);
-function chipRow(level,names,cur,n,cls=''){
-  return `<div class="chips ${cls}" data-row="${page+level+(level==='c'?pick[page].g:'')}">`+['',...names].map(c=>`<button data-chip="${level}" data-v="${esc(c)}" aria-pressed="${c===cur}">${c?esc(c):'全部'}<span>${n(c)}</span></button>`).join('')+'</div>';
+const drawBtn=()=>pickList.length>1?`<button class="draw" data-pick>${icon('dice')}抽籤</button>`:'';
+function chipRow(level,names,cur,n,cls='',lead=''){
+  return `<div class="chips ${cls}" data-row="${page+level+(level==='c'?pick[page].g:'')}">`+lead+['',...names].map(c=>`<button data-chip="${level}" data-v="${esc(c)}" aria-pressed="${c===cur}">${c?esc(c):'全部'}<span>${n(c)}</span></button>`).join('')+'</div>';
 }
 function renderOpen(name){
   const d=curDate(), drink=name==='drink', p=pick[name], rows=[];
@@ -553,19 +562,20 @@ function renderOpen(name){
   const groups=uniq(rows,groupOf,groupSort), g=drink?p.g:groups.includes(p.g)?p.g:'';
   const inG=g?rows.filter(x=>groupOf(x.s)===g):rows, cats=uniq(inG,catOf,catSort), c=cats.includes(p.c)?p.c:'';
   const list=(c?inG.filter(x=>catOf(x.s)===c):inG).sort(listSort);
+  pickList=list.filter(x=>!x.soon).map(x=>x.s);
   if(page===name){
     let h='';
-    if(!drink&&groups.length>1)h+=chipRow('g',groups,g,v=>v?rows.filter(x=>groupOf(x.s)===v).length:rows.length);
-    if(g&&cats.length>1)h+=chipRow('c',cats,c,v=>v?inG.filter(x=>catOf(x.s)===v).length:inG.length,drink?'':'sub');
+    const lead=()=>h?'':drawBtn(); // 抽籤放在第一排「全部」的左邊
+    if(!drink&&groups.length>1)h+=chipRow('g',groups,g,v=>v?rows.filter(x=>groupOf(x.s)===v).length:rows.length,'',lead());
+    if(g&&cats.length>1)h+=chipRow('c',cats,c,v=>v?inG.filter(x=>catOf(x.s)===v).length:inG.length,drink?'':'sub',lead());
+    if(!h&&drawBtn())h=`<div class="chips" data-row="${page}draw">${drawBtn()}</div>`;
     // 重畫時保留左右滑動的位置
     const pos=Object.fromEntries([...document.querySelectorAll('.chips')].map(x=>[x.dataset.row,x.scrollLeft]));
     $('chips').innerHTML=h;
     document.querySelectorAll('.chips').forEach(x=>x.scrollLeft=pos[x.dataset.row]||0);
     document.querySelectorAll('#sortSeg button').forEach(b=>b.classList.toggle('on',b.dataset.sort===sortMode));
   }
-  pickList=list.filter(x=>!x.soon).map(x=>x.s);
   let h=list.map(x=>card(x.s,x.st,{soon:x.soon,showCat:true})).join('');
-  if(h&&pickList.length>1)h=`<div class="pickbar"><button class="btn" data-pick>${icon('dice')}幫我選一家</button></div>`+h;
   if(!h){
     // 沒有店營業：列出接下來最快開門的幾家
     const next=state.stores.filter(s=>!s.todo&&isDrink(s)===drink).map(s=>({s,st:status(s,d)}))
@@ -591,10 +601,10 @@ function renderDist(){
 $('q').oninput=()=>{$('qClear').classList.toggle('hidden',!$('q').value);renderDist()};
 $('qClear').onclick=()=>{$('q').value='';$('q').oninput();$('q').focus()};
 $('q').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}; // 按搜尋收起鍵盤
-// 幫我選一家：從營業中的店隨機挑，星星越多機會越大（0 顆算 1 份，3 顆算 4 份）
+// 抽籤：從營業中的店隨機挑，星星越多機會越大（0 顆算 1 份，3 顆算 4 份）
 let pickList=[], pickedId=null;
 function pickOne(){
-  const pool=pickList.length>1?pickList.filter(s=>s.id!==pickedId):pickList; // 再選一次不會選到同一家
+  const pool=pickList.length>1?pickList.filter(s=>s.id!==pickedId):pickList; // 再抽一次不會抽到同一家
   if(!pool.length)return;
   let r=Math.random()*pool.reduce((n,s)=>n+(s.love||0)+1,0), s=pool[pool.length-1];
   for(const x of pool){r-=(x.love||0)+1;if(r<0){s=x;break}}
@@ -639,10 +649,10 @@ let moreOpen=new Set(lsGet(MOREKEY)||[]);
 function clampItems(root=document){
   for(const el of root.querySelectorAll('.items[data-items]')){
     const id=el.dataset.items, btn=el.nextElementSibling;
-    el.classList.add('clamp');
+    el.classList.remove('open');el.classList.add('clamp');
     const over=el.scrollHeight>el.clientHeight+2;
     const open=over&&moreOpen.has(id);
-    el.classList.toggle('clamp',over&&!open);
+    el.classList.toggle('clamp',over&&!open);el.classList.toggle('open',open);
     btn.classList.toggle('hidden',!over);
     btn.classList.toggle('up',open);
     btn.textContent=open?'收合':'展開';
@@ -924,11 +934,11 @@ let bk=lsGet(BKKEY), bkState='', bkMsg='', bkTimer=null, bkBusy=false;
 const validBackup=s=>Array.isArray(s?.stores)&&s.stores.every(x=>x.id&&x.name&&Array.isArray(x.hours)&&x.hours.length===7);
 const b64=t=>{let s='';for(const c of new TextEncoder().encode(t))s+=String.fromCharCode(c);return btoa(s)};
 const unb64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
-const bkText=()=>JSON.stringify(state,null,1);
+const bkText=()=>JSON.stringify({...state,ver:VER},null,1);
 // 內容比對用：不受欄位順序、店家順序和空值影響
 const blank=v=>v==null||v===0||v===false||v==='';
 const canonStore=s=>JSON.stringify(Object.keys(s).filter(k=>!blank(s[k])).sort().map(k=>[k,s[k]]));
-const canon=s=>JSON.stringify([s.stores,s.trash||[]].map(l=>l.map(canonStore).sort()).concat([[...(s.deleted||[])].sort()]));
+const canon=s=>JSON.stringify([s.stores,s.trash||[]].map(l=>l.map(canonStore).sort()).concat([[...(s.deleted||[])].sort(),[...(s.purged||[])].sort()]));
 const bkDirty=()=>!!bk&&(!bk.last||canon(JSON.parse(bk.last))!==canon(state));
 // 三方合併：base＝上次同步的內容，mine＝這台，theirs＝GitHub。逐家店、逐個欄位比；同一欄兩邊都改時以這台為準
 const HOURKEYS=['hours','note','est','special','hoursEdited','todo'];
@@ -936,9 +946,11 @@ function merge3(base,mine,theirs){
   const index=s=>{const m=new Map();for(const x of s.trash||[])m.set(x.id,{at:'trash',s:x});for(const x of s.stores)m.set(x.id,{at:'stores',s:x});return m};
   const B=index(base),M=index(mine),T=index(theirs), out={stores:[],trash:[],deleted:[]};
   const same=(a,b)=>(blank(a)&&blank(b))||JSON.stringify(a)===JSON.stringify(b);
+  const purged=new Set([...(theirs.purged||[]),...(mine.purged||[])]);
   for(const id of new Set([...T.keys(),...M.keys()])){
     const b=B.get(id),m=M.get(id),t=T.get(id);
     const at=(m?.at!==b?.at?m:t)?.at; if(!at)continue; // 有改的那邊決定留著、已刪除或移除
+    if(at==='trash'&&purged.has(id))continue; // 永久刪除過的店，不讓別台再加回已刪除清單
     let s=structuredClone((t||m).s);
     if(m&&t){
       const bs=b?.s||{}, hoursMine=HOURKEYS.some(k=>!same(m.s[k],bs[k]));
@@ -951,8 +963,8 @@ function merge3(base,mine,theirs){
     out[at].push(s);
   }
   const live=new Set(out.stores.map(s=>s.id));
-  out.deleted=[...new Set([...(theirs.deleted||[]),...(mine.deleted||[]),...out.trash.map(s=>s.id)])].filter(id=>!live.has(id));
-  out.purged=[...new Set([...(theirs.purged||[]),...(mine.purged||[])])].filter(id=>!live.has(id));
+  out.deleted=[...new Set([...(theirs.deleted||[]),...(mine.deleted||[]),...out.trash.map(s=>s.id),...purged])].filter(id=>!live.has(id));
+  out.purged=[...purged].filter(id=>!live.has(id));
   return out;
 }
 const BKERR={
@@ -1016,6 +1028,8 @@ async function bkSync(){
       if(g.ok&&g.data.sha!==bk.sha){
         const text=unb64(g.data.content);let remote=null;try{remote=JSON.parse(text)}catch(e){}
         if(!validBackup(remote)){bkSet('stop','GitHub 上的備份檔讀不懂，先停止同步以免蓋掉資料。');break}
+        // 備份是更新版的網頁存的：這台先更新網頁，不要用舊版蓋過去
+        if(remote.ver>VER){bkSet('','這台的網頁是舊版，更新後才會繼續同步。請關掉網頁再重開。');checkUpdate(true);break}
         if(!bk.last&&!defs.length){bkSet('','讀不到店家資料，稍後會再試。');break}
         if(document.querySelector('dialog[open]:not(#bkDlg)')){bkSet('');bkTimer=setTimeout(bkSync,3000);break}
         // 第一次連上沒有共同起點，就用預設店家資料當起點
@@ -1059,6 +1073,21 @@ $('bkOff').onclick=()=>ask('關閉備份與同步？','這台裝置會刪掉金�
 $('bkBtn').onclick=$('bkWarn').onclick=()=>{if(bkState==='')bkMsg='';bkRender();$('bkDlg').showModal()};
 window.addEventListener('online',()=>bkSync());
 setInterval(()=>{if(!document.hidden)bkSync()},60000); // 開著的時候每分鐘看一次別台的修改
+
+// ---- 自動更新：網站有新版就重新載入（正在編輯或打字時先不動）
+let verAt=0;
+async function checkUpdate(force){
+  if(!force&&Date.now()-verAt<300000)return;
+  verAt=Date.now();
+  try{
+    const r=await fetch('index.html',{cache:'no-store'});if(!r.ok)return;
+    const v=+((await r.text()).match(/const VER=(\d+)/)||[])[1];
+    if(!(v>VER)||sessionStorage.getItem('eatnow-ver')===String(v))return; // 同一版只重新載入一次，避免一直重載
+    if(document.querySelector('dialog[open]')||document.activeElement?.matches('input,textarea')){verAt=0;return}
+    sessionStorage.setItem('eatnow-ver',v);location.reload();
+  }catch(e){}
+}
+setInterval(()=>{if(!document.hidden)checkUpdate()},60000);
 
 // ---- 備份
 $('resetBtn').onclick=()=>ask('還原預設資料？','你改過的分類、我的最愛、星星、新增的店和已刪除清單都會清掉。有開同步的話，其他裝置也會一起清掉。','確定還原',async()=>{
@@ -1120,11 +1149,11 @@ function merge(defs){
   try{defs=await fetchDefault()}catch(e){}
   if(saved&&saved.stores)merge(defs);
   else state=normalize({stores:structuredClone(defs)});
-  save();render();bkSync();
+  save();render();checkUpdate();bkSync();
   updateRoad(); // 只用上次按定位鈕存下的位置，不會自動定位
   setInterval(()=>{if(document.hidden)return;if(mode==='now'||!timeTouched){if(!timeTouched&&document.activeElement!==$('timeInput'))setInputNow();render()}},30000);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(bkDirty())bkSync()}else{render();bkSync()}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(bkDirty())bkSync()}else{render();checkUpdate();bkSync()}});
 })();
 </script>
 </body>
