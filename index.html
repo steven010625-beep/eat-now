@@ -176,7 +176,11 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
 .posage{margin-left:auto;display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--sub);font-family:inherit;font-size:12.5px;font-weight:500;padding:4px 6px;min-height:32px;border-radius:6px;white-space:nowrap}
 .posage:not(.hidden)+.clock{margin-left:6px}
 .posage.old{color:var(--warn)}
-.searchrow{margin:4px 0 10px}
+.searchrow{margin:4px 0 10px;position:relative}
+.searchrow input{padding-right:44px!important}
+.searchrow input::-webkit-search-cancel-button{display:none}
+.qclear{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--sub);font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.qclear:active{background:var(--accent-soft);color:var(--ink)}
 .searchrow input{width:100%;font-family:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);min-height:44px}
 .pickbar{margin:0 0 10px}
 .pickbar .btn{width:100%}
@@ -237,7 +241,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
   <div class="bar">
     <button class="btn primary grow" id="addBtn"><svg class="i"><use href="#i-plus"/></svg>新增店家</button>
   </div>
-  <div class="searchrow"><input type="search" id="q" placeholder="搜尋店名、分類或我的最愛" aria-label="搜尋店家" autocomplete="off" enterkeyhint="search"></div>
+  <div class="searchrow"><input type="search" id="q" placeholder="搜尋店名、分類或我的最愛" aria-label="搜尋店家" autocomplete="off" enterkeyhint="search"><button type="button" class="qclear hidden" id="qClear" aria-label="清除搜尋">×</button></div>
   <div class="hint" id="dbHint">這裡是全部店家的資料庫，點店名可以修改或刪除。點星星設定喜愛程度，點一次加一顆，三顆後歸零。公里數是開車路程，會把你的大概位置傳給 OpenStreetMap 路線服務計算；查不到時顯示「直線」距離。</div>
   <div id="distList"></div>
   <h2 class="toolhead">資料管理</h2>
@@ -584,7 +588,8 @@ function renderDist(){
   $('distList').innerHTML=grouped(state.stores.filter(s=>!s.todo).sort(byDist).map(s=>({s,html:card(s,status(s,d))})));
   paintTools();
 }
-$('q').oninput=()=>renderDist();
+$('q').oninput=()=>{$('qClear').classList.toggle('hidden',!$('q').value);renderDist()};
+$('qClear').onclick=()=>{$('q').value='';$('q').oninput();$('q').focus()};
 $('q').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}; // 按搜尋收起鍵盤
 // 幫我選一家：從營業中的店隨機挑，星星越多機會越大（0 顆算 1 份，3 顆算 4 份）
 let pickList=[], pickedId=null;
