@@ -318,7 +318,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
     <p id="bkStatus" role="status"></p>
     <form id="bkSetup">
       <ol class="steps">
-        <li><a href="https://github.com/settings/personal-access-tokens/new?name=eat-now&amp;description=eat-now+backup&amp;target_name=steven010625-beep&amp;expires_in=365&amp;contents=write" target="_blank" rel="noopener">開啟 GitHub 金鑰頁面</a>（名稱、期限、權限已經先填好）</li>
+        <li><a id="bkTokenLink" href="https://github.com/settings/personal-access-tokens/new?name=eat-now&amp;description=eat-now+backup&amp;target_name=steven010625-beep&amp;expires_in=365&amp;contents=write" target="_blank" rel="noopener">開啟 GitHub 金鑰頁面</a>（名稱、期限、權限已經先填好；每台裝置的名稱會不一樣，GitHub 不允許重複）</li>
         <li>Repository access 選 <b>Only select repositories</b>，只勾 <b>eat-now-backup</b></li>
         <li>確認 Permissions 裡的 Contents 是 <b>Read and write</b></li>
         <li>按 <b>Generate token</b>，複製 github_pat_ 開頭的金鑰，貼到下面</li>
@@ -954,7 +954,15 @@ function paintTools(){
   $('trashVal').textContent=[t&&`${t} 家待補`,n&&`${n} 家已刪除`].filter(Boolean).join('・');
   $('trashVal').classList.toggle('warn',!!t);
 }
+// GitHub 金鑰名稱不能重複：每次用「eat-now-裝置-日期時間」
+function bkTokenLink(){
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  const dev=/iPhone/.test(navigator.userAgent)?'iphone':/iPad/.test(navigator.userAgent)?'ipad':/Android/.test(navigator.userAgent)?'android':/Mac/.test(navigator.userAgent)?'mac':/Win/.test(navigator.userAgent)?'pc':'device';
+  const name=`eat-now-${dev}-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+  $('bkTokenLink').href=`https://github.com/settings/personal-access-tokens/new?name=${name}&description=eat-now+backup&target_name=steven010625-beep&expires_in=365&contents=write`;
+}
 function bkRender(){
+  bkTokenLink();
   const stop=bkState==='stop';
   $('bkWarn').classList.toggle('hidden',!(bk&&stop));
   paintTools();
