@@ -93,8 +93,16 @@ button.cat{color:var(--accent);padding-left:12px}
 .btn.danger{color:var(--danger);border-color:#57303c}
 .btn.danger.solid{background:var(--danger);border-color:var(--danger);color:#22060a;font-weight:700}
 .grow{flex:1}
-.sortrow{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--sub)}
-.sortrow .seg{flex:1}
+.tools{padding-top:12px;margin-bottom:12px}
+.toolrow{display:flex;gap:8px}
+.toolrow .seg{flex:1}
+.toolrow .iconbtn{width:46px;height:auto;min-height:46px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:0 14px;min-height:40px;font-size:14.5px;white-space:nowrap}
+.chips button span{font:500 12.5px var(--num);color:var(--sub);margin-left:5px}
+.chips button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.chips.sub button{background:transparent;min-height:36px;font-size:13.5px}
+.chips.sub button[aria-pressed=true]{background:var(--accent-soft)}
 .hint{font-size:13px;color:var(--sub);margin:8px 0 10px;line-height:1.55}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--field);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
 nav button{flex:1;border:0;background:transparent;padding:9px 0 8px;font-size:13px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -146,23 +154,27 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
   <button class="bkwarn hidden" id="bkWarn"><svg class="i"><use href="#i-alert"/></svg>自動備份停住了，點這裡處理</button>
 </header>
 
+<div id="tools" class="tools">
+  <div class="toolrow">
+    <div class="seg" id="sortSeg">
+      <button data-sort="love">喜愛優先</button>
+      <button data-sort="dist">距離近</button>
+    </div>
+    <button class="iconbtn" id="locBtn" aria-label="更新我的位置"><svg class="i"><use href="#i-locate"/></svg></button>
+  </div>
+  <div class="hint hidden" id="locHint" role="status"></div>
+  <div id="chips"></div>
+</div>
+
 <main id="pageOpen"></main>
 
 <main id="pageDrink" class="hidden"></main>
 
 <main id="pageDist" class="hidden">
   <div class="bar">
-    <button class="btn grow" id="locBtn"><svg class="i"><use href="#i-locate"/></svg>更新位置</button>
     <button class="btn primary grow" id="addBtn"><svg class="i"><use href="#i-plus"/></svg>新增店家</button>
   </div>
-  <div class="sortrow">排列
-    <div class="seg" id="sortSeg">
-      <button data-sort="dist">距離</button>
-      <button data-sort="cat">分類</button>
-      <button data-sort="love">喜愛</button>
-    </div>
-  </div>
-  <div class="hint" id="locHint">點店名可以修改。點星星設定喜愛程度，點一次加一顆，三顆後歸零。有星星的店開門前一小時，會先用灰色出現在「能吃的店」或「能喝的店」。公里數是開車路程，會把你的大概位置傳給 OpenStreetMap 路線服務計算；查不到時顯示「直線」距離。</div>
+  <div class="hint" id="dbHint">這裡是全部店家的資料庫，點店名可以修改或刪除。點星星設定喜愛程度，點一次加一顆，三顆後歸零。公里數是開車路程，會把你的大概位置傳給 OpenStreetMap 路線服務計算；查不到時顯示「直線」距離。</div>
   <div id="distList"></div>
   <div class="bar" style="margin-top:24px">
     <button class="btn" id="bkBtn">自動備份</button>
@@ -264,18 +276,18 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
 <input type="file" id="importFile" accept="application/json,.json" class="hidden">
 
 <script>
-const KEY='eatnow-v1', POSKEY='eatnow-pos', SORTKEY='eatnow-sort';
+const KEY='eatnow-v1', POSKEY='eatnow-pos', SORTKEY='eatnow-sort2';
 const DAYS=['日','一','二','三','四','五','六'];
 const CAT_ORDER=['早餐','飯類便當','麵食','小吃','異國料理','速食','火鍋麻辣','健康餐','甜點','宵夜','手搖飲','紅茶冰','果汁冰飲','待補資料'];
 // 第一分類＝上一層（主食），資料欄位是 cat2；第二分類＝下一層（麵食），欄位是 cat。
 // cat2 沒有另外指定時，依 cat 帶出預設值
 const GROUP_ORDER=['早餐','主食','點心','宵夜','飲料','待補資料','未分類'];
 const GROUP_OF={'早餐':'早餐','飯類便當':'主食','麵食':'主食','異國料理':'主食','速食':'主食','火鍋麻辣':'主食','健康餐':'主食','小吃':'點心','甜點':'點心','宵夜':'宵夜','手搖飲':'飲料','紅茶冰':'飲料','果汁冰飲':'飲料','待補資料':'待補資料'};
-const SORTS=['dist','cat','love'];
+const SORTS=['love','dist'];
 const $=id=>document.getElementById(id);
 const icon=(n,c='')=>`<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 let state={stores:[],deleted:[],trash:[]}, defs=[];
-let mode='now', page='open', myPos=null, editingId=null, sortMode='dist', timeTouched=false;
+let mode='now', page='open', myPos=null, editingId=null, sortMode='love', timeTouched=false;
 
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -385,22 +397,22 @@ const estText=s=>s.est?.length?`週${s.est.map(i=>DAYS[i]).join('、')}時間為
 function foldHead(cls,key,name,n){
   return `<button class="${cls}" data-fold="${esc(key)}" aria-expanded="${opened.has(key)}">${esc(name)}<span>${n}</span>${icon('chev','chev')}</button>`;
 }
-// 依「第一分類 → 第二分類」兩層排出清單；rows 是 {s,html,dim}，dim 不算進家數
-function grouped(rows,hideGroup=false){ // hideGroup：只有一個第一分類時不顯示它的標題
+// 依「第一分類 → 第二分類」兩層排出清單；rows 是 {s,html}
+function grouped(rows){
   const tree={}; let h='';
   if(!rows.length)return h;
   for(const x of rows)((tree[groupOf(x.s)]??={})[catOf(x.s)]??=[]).push(x);
-  const count=l=>l.filter(x=>!x.dim).length;
-  const keys=[];
+  const count=l=>l.length, keys=[];
   for(const g of Object.keys(tree).sort(groupSort)){
     const cats=Object.keys(tree[g]).sort(catSort), flat=cats.length===1&&cats[0]===g;
-    if(!hideGroup){keys.push(g);h+=foldHead('group',g,g,count(cats.flatMap(c=>tree[g][c])))}
+    keys.push(g);
+    h+=foldHead('group',g,g,count(cats.flatMap(c=>tree[g][c])));
     for(const c of cats){
       const key=g+' / '+c, cards=()=>tree[g][c].map(x=>x.html).join('');
       if(!flat)keys.push(key);
-      if(!hideGroup&&!opened.has(g))continue;
+      if(!opened.has(g))continue;
       if(flat){h+=cards();continue}
-      h+=foldHead(hideGroup?'group':'cat',key,c,count(tree[g][c]));
+      h+=foldHead('cat',key,c,count(tree[g][c]));
       if(opened.has(key))h+=cards();
     }
   }
@@ -420,7 +432,7 @@ function card(s,st,{soon=false,showCat=false}={}){
     <div class="main" data-edit="${s.id}">
       <div class="name">${esc(s.name)}</div>
       <div class="items">${s.items?esc(s.items):`點這裡填要${isDrink(s)?'喝':'吃'}的品項`}</div>
-      <div class="meta">${badge}<span class="km">${kmText(s)}</span>${showCat?`<span>${esc(catOf(s))}</span>`:''}${s.est?.length?`<span class="est">${icon('alert','s')}${estText(s)}</span>`:''}</div>
+      <div class="meta">${badge}<span class="km">${kmText(s)}</span>${showCat?`<span>${esc(isDrink(s)||groupOf(s)===catOf(s)?catOf(s):groupOf(s)+'・'+catOf(s))}</span>`:''}${s.est?.length?`<span class="est">${icon('alert','s')}${estText(s)}</span>`:''}</div>
     </div>
     <div class="side">
       <button class="love" data-love="${s.id}" aria-label="喜愛程度 ${love} 顆星，點一下加一顆">${stars(love)}</button>
@@ -432,56 +444,65 @@ function card(s,st,{soon=false,showCat=false}={}){
   </div>`;
 }
 
-function renderOpen(pageId,drink){
-  const d=curDate(), rows=[];
+// 能吃／能喝：直接列出店家。pick 記住各頁選的分類（重新打開就回到全部）
+const pick={open:{g:'',c:''},drink:{g:'飲料',c:''}};
+// 喜愛優先：星星多的在前，一樣多就近的在前；還沒開的店永遠排最後
+const listSort=(x,y)=>(x.soon-y.soon)||(sortMode==='love'?(y.s.love||0)-(x.s.love||0):0)||byDist(x.s,y.s);
+function chipRow(level,names,cur,n,cls=''){
+  return `<div class="chips ${cls}">`+['',...names].map(c=>`<button data-chip="${level}" data-v="${esc(c)}" aria-pressed="${c===cur}">${c?esc(c):'全部'}<span>${n(c)}</span></button>`).join('')+'</div>';
+}
+function renderOpen(name){
+  const d=curDate(), drink=name==='drink', p=pick[name], rows=[];
   for(const s of state.stores){
     if(s.todo||isDrink(s)!==drink)continue;
     const st=status(s,d);
     const soon=!st.open&&(s.love||0)>0&&st.openIn!=null&&st.openIn<=60;
-    if(!st.open&&!soon)continue;
-    rows.push({s,dim:soon,html:card(s,st,{soon})});
+    if(st.open||soon)rows.push({s,st,soon});
   }
-  rows.sort((x,y)=>(x.dim-y.dim)||((y.s.love||0)-(x.s.love||0))||byDist(x.s,y.s));
-  const h=grouped(rows,drink);
-  $(pageId).innerHTML=h||`<div class="empty-msg">${icon('moon')}週${DAYS[d.getDay()]} ${hm(d.getHours()*60+d.getMinutes())} 沒有${drink?'飲料店':'店家'}營業</div>`;
+  const uniq=(l,f,sort)=>[...new Set(l.map(x=>f(x.s)))].sort(sort);
+  const groups=uniq(rows,groupOf,groupSort), g=drink?p.g:groups.includes(p.g)?p.g:'';
+  const inG=g?rows.filter(x=>groupOf(x.s)===g):rows, cats=uniq(inG,catOf,catSort), c=cats.includes(p.c)?p.c:'';
+  const list=(c?inG.filter(x=>catOf(x.s)===c):inG).sort(listSort);
+  if(page===name){
+    let h='';
+    if(!drink&&groups.length>1)h+=chipRow('g',groups,g,v=>v?rows.filter(x=>groupOf(x.s)===v).length:rows.length);
+    if(g&&cats.length>1)h+=chipRow('c',cats,c,v=>v?inG.filter(x=>catOf(x.s)===v).length:inG.length,drink?'':'sub');
+    $('chips').innerHTML=h;
+    document.querySelectorAll('#sortSeg button').forEach(b=>b.classList.toggle('on',b.dataset.sort===sortMode));
+  }
+  $(drink?'pageDrink':'pageOpen').innerHTML=list.map(x=>card(x.s,x.st,{soon:x.soon,showCat:true})).join('')
+    ||`<div class="empty-msg">${icon('moon')}週${DAYS[d.getDay()]} ${hm(d.getHours()*60+d.getMinutes())} 沒有${drink?'飲料店':'店家'}營業</div>`;
 }
 function renderDist(){
-  const d=curDate(), list=[...state.stores];
-  document.querySelectorAll('#sortSeg button').forEach(b=>b.classList.toggle('on',b.dataset.sort===sortMode));
-  let h='';
-  if(sortMode==='cat'){
-    h=grouped(list.sort(byDist).map(s=>({s,html:card(s,status(s,d))})));
-  }else if(sortMode==='love'){
-    const groups={};
-    for(const s of list)(groups[s.love||0]??=[]).push(s);
-    for(const n of [3,2,1,0]) if(groups[n])
-      h+=`<div class="group">${n?`<div>${stars(n)}</div>`:'還沒評'}<span>${groups[n].length}</span></div>`+groups[n].sort(byDist).map(s=>card(s,status(s,d),{showCat:true})).join('');
-  }else{
-    h=list.sort(byDist).map(s=>card(s,status(s,d),{showCat:true})).join('');
-  }
-  document.getElementById('distList').innerHTML=h;
+  const d=curDate();
+  $('distList').innerHTML=grouped([...state.stores].sort(byDist).map(s=>({s,html:card(s,status(s,d))})));
 }
 function render(){
   const d=curDate();
   document.getElementById('clock').textContent=`週${DAYS[d.getDay()]} ${hm(d.getHours()*60+d.getMinutes())}`;
-  renderOpen('pageOpen',false); renderOpen('pageDrink',true); renderDist();
+  renderOpen('open'); renderOpen('drink'); renderDist();
 }
 
 // ---- 位置
 function locate(manual){
-  const hint=document.getElementById('locHint');
+  const hint=$('locHint');hint.classList.toggle('hidden',!manual);
   if(!navigator.geolocation){if(manual)hint.textContent='這個瀏覽器不能取得位置。';return}
   if(manual)hint.textContent='正在取得位置…';
   navigator.geolocation.getCurrentPosition(p=>{
     myPos={lat:p.coords.latitude,lng:p.coords.longitude};lsSet(POSKEY,myPos);
     if(road&&distKm(road)>0.1)road=null;
-    if(manual)hint.textContent='位置已更新。';render();updateRoad();
+    if(manual){hint.textContent='位置已更新。';setTimeout(()=>hint.classList.add('hidden'),3000)}render();updateRoad();
   },()=>{if(manual)hint.textContent='取得位置失敗：請到 設定 → Safari → 位置 允許，或再按一次。'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 }
 document.getElementById('locBtn').onclick=()=>locate(true);
 
 // ---- 排列
-$('sortSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;sortMode=b.dataset.sort;lsSet(SORTKEY,sortMode);renderDist()};
+$('sortSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;sortMode=b.dataset.sort;lsSet(SORTKEY,sortMode);render()};
+$('chips').onclick=e=>{
+  const b=e.target.closest('[data-chip]');if(!b)return;
+  const p=pick[page];p[b.dataset.chip]=b.dataset.v;if(b.dataset.chip==='g')p.c='';
+  render();
+};
 
 // ---- 對話框：取消鈕、確認視窗
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
@@ -509,7 +530,9 @@ document.querySelector('nav').onclick=e=>{
   $('pageOpen').classList.toggle('hidden',page!=='open');
   $('pageDrink').classList.toggle('hidden',page!=='drink');
   document.getElementById('pageDist').classList.toggle('hidden',page!=='dist');
-  if(page==='dist')locate(false);
+  $('tools').classList.toggle('hidden',page==='dist');
+  render();
+  if(page!=='dist')locate(false);
   window.scrollTo(0,0);
 };
 document.body.addEventListener('click',e=>{
@@ -553,7 +576,7 @@ $('addForm').addEventListener('submit',e=>{
   state.stores.push({id:'u'+Date.now(),name,cat:'待補資料',items:$('aItems').value.trim(),love:0,lat:null,lng:null,map:p.url,hours:Array(7).fill(''),note:'營業時間、位置、電話待補',todo:true});
   addDlg.close();
   save();render();
-  document.getElementById('locHint').textContent=`已新增「${name}」。按最下面「複製待補資料的網址」傳給 Claude 補資料。`;
+  $('dbHint').textContent=`已新增「${name}」。按最下面「複製待補資料的網址」傳給 Claude 補資料。`;
 });
 document.getElementById('copyTodoBtn').onclick=async()=>{
   const todo=state.stores.filter(s=>s.todo);
@@ -810,7 +833,7 @@ function merge(defs){
 }
 
 (async()=>{
-  sortMode=lsGet(SORTKEY);if(!SORTS.includes(sortMode))sortMode='dist';
+  sortMode=lsGet(SORTKEY);if(!SORTS.includes(sortMode))sortMode='love';
   myPos=lsGet(POSKEY);
   const saved=lsGet(KEY);
   opened=new Set(lsGet(FOLDKEY)||[]);road=lsGet(ROADKEY);
