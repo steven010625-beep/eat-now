@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="吃什麼">
 <meta name="theme-color" content="#070c16">
@@ -28,7 +31,7 @@ button{font-family:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 .i.s{width:14px;height:14px}
-header{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+header{background:var(--bg);margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
 h1{font-size:19px;margin:0 0 9px;display:flex;align-items:center;gap:8px}
 h1 .i{width:24px;height:24px;color:var(--accent)}
 h1 .clock{font:500 14px var(--num);color:var(--accent);margin-left:auto}
@@ -93,7 +96,9 @@ button.cat{color:var(--accent);padding-left:12px}
 .btn.danger{color:var(--danger);border-color:#57303c}
 .btn.danger.solid{background:var(--danger);border-color:var(--danger);color:#22060a;font-weight:700}
 .grow{flex:1}
-.tools{padding-top:2px;margin-bottom:12px}
+/* 標題和時間那列往下滑會捲走，分類按鈕固定在最上面 */
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -16px 12px;padding:env(safe-area-inset-top) 16px 0}
+#chips:not(:empty){margin:0 -16px;padding:0 16px 10px;border-bottom:1px solid var(--line)}
 .toolrow{display:flex;gap:7px}
 .toolrow .seg{flex:1;min-width:0}
 .toolrow .seg button{padding:9px 2px;white-space:nowrap}
@@ -507,7 +512,8 @@ function renderDist(){
 function render(){
   const d=curDate();
   document.getElementById('clock').textContent=`週${DAYS[d.getDay()]} ${hm(d.getHours()*60+d.getMinutes())}`;
-  renderOpen('open'); renderOpen('drink'); renderDist();
+  // 只畫目前看的那一頁；切換分頁時會再畫
+  if(page==='dist')renderDist();else renderOpen(page);
 }
 
 // ---- 位置
@@ -559,7 +565,6 @@ document.querySelector('nav').onclick=e=>{
   document.getElementById('pageDist').classList.toggle('hidden',page!=='dist');
   for(const id of ['tools','sortSeg','locBtn'])$(id).classList.toggle('hidden',page==='dist');
   render();
-  if(page!=='dist')locate(false);
   window.scrollTo(0,0);
 };
 document.body.addEventListener('click',e=>{
@@ -945,12 +950,17 @@ function merge(defs){
   myPos=lsGet(POSKEY);
   const saved=lsGet(KEY);
   opened=new Set(lsGet(FOLDKEY)||[]);road=lsGet(ROADKEY);
+  // 手機裡有存資料就先顯示，不等網路；預設店家資料下載完再合併進來
+  if(saved&&saved.stores){state=normalize(saved);render()}
+  bkRender();
+  if(!myPos){$('locHint').textContent='按右上角的定位鈕取得位置，就會顯示每家店的距離。';$('locHint').classList.remove('hidden')}
   try{defs=await fetchDefault()}catch(e){}
-  if(saved&&saved.stores){state=normalize(saved);merge(defs)}
+  if(saved&&saved.stores)merge(defs);
   else state=normalize({stores:structuredClone(defs)});
-  save();render();bkRender();bkSync();
-  locate(false);updateRoad();
-  setInterval(()=>{if(mode==='now'||!timeTouched){if(!timeTouched&&document.activeElement!==$('timeInput'))setInputNow();render()}},30000);
+  save();render();bkSync();
+  updateRoad(); // 只用上次按定位鈕存下的位置，不會自動定位
+  setInterval(()=>{if(document.hidden)return;if(mode==='now'||!timeTouched){if(!timeTouched&&document.activeElement!==$('timeInput'))setInputNow();render()}},30000);
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){if(bkDirty())bkSync()}else{render();bkSync()}});
 })();
 </script>
