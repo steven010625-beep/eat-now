@@ -57,6 +57,10 @@ button.cat{color:var(--accent);padding-left:12px}
 .card .main{flex:1;min-width:0;cursor:pointer}
 .card .name{font-size:16px;font-weight:600;line-height:1.35}
 .card .items{font-size:13px;color:var(--sub);margin-top:3px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.card .items.clamp{max-height:2.9em;overflow:hidden}
+.more{border:0;background:transparent;color:var(--accent);font-size:13px;font-weight:600;padding:4px 0;min-height:28px;display:inline-flex;align-items:center;gap:3px;cursor:pointer}
+.more::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg);margin-left:3px}
+.more.up::after{transform:translateY(1px) rotate(-135deg)}
 .card .meta{font-size:12.5px;color:var(--sub);margin-top:7px;display:flex;flex-wrap:wrap;gap:5px 9px;align-items:center}
 .card .km{font:600 13px var(--num);color:var(--accent);white-space:nowrap}
 .badge{font-size:12px;padding:3px 7px;border-radius:4px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
@@ -512,7 +516,7 @@ function card(s,st,{soon=false,showCat=false}={}){
   return `<div class="card${soon?' soon':''}">
     <div class="main" data-edit="${s.id}">
       <div class="name">${esc(s.name)}</div>
-      ${fav?`<div class="items">${fav}</div>`:''}
+      ${fav?`<div class="items" data-items="${s.id}">${fav}</div><button type="button" class="more hidden" data-more="${s.id}"></button>`:''}
       <div class="meta">${badge}<span class="km">${kmText(s)}</span>${showCat?`<span>${esc(isDrink(s)||groupOf(s)===catOf(s)?catOf(s):groupOf(s)+'・'+catOf(s))}</span>`:''}${s.est?.length?`<span class="est">${icon('alert','s')}${estText(s)}</span>`:''}</div>
     </div>
     <div class="side">
@@ -592,6 +596,7 @@ function pickOne(){
   pickedId=s.id;
   $('pickCard').innerHTML=card(s,status(s,curDate()),{showCat:true});
   if(!$('pickDlg').open)$('pickDlg').showModal();
+  clampItems($('pickCard'));
 }
 $('pickAgain').onclick=pickOne;
 $('pickDlg').addEventListener('click',e=>{if(e.target===$('pickDlg'))$('pickDlg').close()}); // 點外面關閉
@@ -621,8 +626,25 @@ function render(){
   document.getElementById('clock').textContent=`週${DAYS[d.getDay()]} ${hm(d.getHours()*60+d.getMinutes())}`;
   // 只畫目前看的那一頁；切換分頁時會再畫
   if(page==='dist')renderDist();else renderOpen(page);
-  renderPosAge();
+  renderPosAge();clampItems();
 }
+// 我的最愛超過兩行就收起來，按「展開」看全部（展開過的店會記住）
+const MOREKEY='eatnow-more';
+let moreOpen=new Set(lsGet(MOREKEY)||[]);
+function clampItems(root=document){
+  for(const el of root.querySelectorAll('.items[data-items]')){
+    const id=el.dataset.items, btn=el.nextElementSibling;
+    el.classList.add('clamp');
+    const over=el.scrollHeight>el.clientHeight+2;
+    const open=over&&moreOpen.has(id);
+    el.classList.toggle('clamp',over&&!open);
+    btn.classList.toggle('hidden',!over);
+    btn.classList.toggle('up',open);
+    btn.textContent=open?'收合':'展開';
+    btn.setAttribute('aria-expanded',open);
+  }
+}
+addEventListener('resize',()=>clampItems());
 
 // ---- 位置
 function locate(manual){
@@ -676,6 +698,8 @@ document.querySelector('nav').onclick=e=>{
   window.scrollTo(0,0);
 };
 document.body.addEventListener('click',e=>{
+  const mo=e.target.closest('[data-more]');
+  if(mo){const id=mo.dataset.more;moreOpen.has(id)?moreOpen.delete(id):moreOpen.add(id);lsSet(MOREKEY,[...moreOpen]);clampItems(mo.closest('.card'));return}
   const fa=e.target.closest('[data-foldall]'), fo=e.target.closest('[data-fold]');
   if(fa||fo){
     if(fa){if(fa.dataset.foldall)JSON.parse(fa.dataset.foldall).forEach(k=>opened.add(k));else e.target.closest('main').querySelectorAll('[data-fold]').forEach(x=>opened.delete(x.dataset.fold))}
@@ -686,7 +710,7 @@ document.body.addEventListener('click',e=>{
   const lv=e.target.closest('[data-love]');
   if(lv){
     const s=state.stores.find(x=>x.id===lv.dataset.love);s.love=((s.love||0)+1)%4;save();render();
-    if(lv.closest('#pickDlg'))$('pickCard').innerHTML=card(s,status(s,curDate()),{showCat:true}); // 選店視窗裡的星星也跟著變
+    if(lv.closest('#pickDlg')){$('pickCard').innerHTML=card(s,status(s,curDate()),{showCat:true});clampItems($('pickCard'))} // 選店視窗裡的星星也跟著變
     return;
   }
   const del=e.target.closest('[data-del]');
