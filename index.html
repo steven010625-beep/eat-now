@@ -39,11 +39,17 @@ h1 .clock{font:500 14px var(--num);color:var(--accent);margin-left:auto}
 .timerow .btn{padding:9px 11px}
 .timerow input{flex:1;font-family:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);min-width:0;min-height:42px}
 .hidden{display:none!important}
-.group{margin:22px 0 0;font-size:17px;font-weight:700;display:flex;align-items:center;gap:10px}
-.group::after{content:"";flex:1;height:1px;background:var(--line)}
+button.group,button.cat{width:100%;border:0;background:transparent;color:var(--ink);text-align:left;padding:0}
+.group{margin:8px 0 0;font-size:17px;font-weight:700;display:flex;align-items:center;gap:10px;min-height:48px}
+.group::after{content:"";flex:1;height:1px;background:var(--line);order:1}
 .group span,.cat span{font:500 13px var(--num);color:var(--sub)}
-.cat{margin:12px 0 7px;font-size:13.5px;font-weight:600;color:var(--accent);display:flex;align-items:center;gap:7px}
-.group + .card{margin-top:10px}
+.cat{margin:0;font-size:15px;font-weight:600;display:flex;align-items:center;gap:7px;min-height:44px}
+button.cat{color:var(--accent);padding-left:12px}
+.chev{color:var(--sub);transition:transform .15s;order:2}
+.cat .chev{margin-left:auto}
+[aria-expanded=true]>.chev{transform:rotate(180deg)}
+.foldall{display:flex;justify-content:flex-end;margin-top:8px}
+@media (prefers-reduced-motion:reduce){.chev{transition:none}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 10px 11px 13px;margin-bottom:8px;display:flex;gap:8px;align-items:stretch}
 .card .main{flex:1;min-width:0;cursor:pointer}
 .card .name{font-size:16px;font-weight:600;line-height:1.35}
@@ -56,6 +62,13 @@ h1 .clock{font:500 14px var(--num);color:var(--accent);margin-left:auto}
 .b-soon,.b-shut{background:#19243a;color:var(--sub)}
 .b-shut{font-weight:500}
 .b-todo{background:var(--accent-soft);color:var(--accent)}
+.est{color:var(--warn);display:inline-flex;align-items:center;gap:4px;font-weight:600}
+.err{grid-column:2;color:var(--danger);font-size:13px;line-height:1.45}
+.dlg input.bad{border-color:var(--danger)}
+.dlg label.check{display:flex;align-items:center;gap:9px;color:var(--ink);min-height:42px;margin:4px 0 0}
+.dlg label.check input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--accent)}
+.trash{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.trash div{flex:1;min-width:0}
 .card.soon{filter:grayscale(1);opacity:.6}
 .side{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:6px}
 .acts{display:flex;gap:6px}
@@ -107,6 +120,8 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
   <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-warn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.500l3.500 2"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.500 22 20.500H2Z"/><path d="M12 10v5M12 17.700v.1"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200l-5.600 3.100L7.600 14 3 9.600l6.300-.8Z"/></symbol>
 </svg>
@@ -136,10 +151,11 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
       <button data-sort="love">喜愛</button>
     </div>
   </div>
-  <div class="hint" id="locHint">點店名可以修改。點星星設定喜愛程度，點一次加一顆，三顆後歸零。有星星的店開門前一小時，會先用灰色出現在「能吃的店」。</div>
+  <div class="hint" id="locHint">點店名可以修改。點星星設定喜愛程度，點一次加一顆，三顆後歸零。有星星的店開門前一小時，會先用灰色出現在「能吃的店」。公里數是開車路程，會把你的大概位置傳給 OpenStreetMap 路線服務計算；查不到時顯示「直線」距離。</div>
   <div id="distList"></div>
   <div class="bar" style="margin-top:24px">
     <button class="btn" id="copyTodoBtn">複製待補資料的網址</button>
+    <button class="btn" id="trashBtn">已刪除的店</button>
     <button class="btn" id="exportBtn">匯出備份</button>
     <button class="btn" id="importBtn">匯入備份</button>
     <button class="btn danger" id="resetBtn">還原預設資料</button>
@@ -185,12 +201,18 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
     </div>
     <label for="fItems">我要吃的品項</label><textarea id="fItems" placeholder="例如：乾麵加蛋、餛飩湯"></textarea>
     <label for="fTel">電話</label><input id="fTel" type="tel" placeholder="例如：03 312 3456">
-    <label>營業時間（例如 11:00-14:00, 17:00-20:30；公休寫「休息」；過午夜寫 17:00-01:30）</label>
+    <label>營業時間（例如 11:00-14:00, 17:00-20:30；公休寫「休息」或留空；過午夜寫 17:00-01:30）</label>
     <div class="hours" id="fHours"></div>
     <div class="note" id="fNote"></div>
+    <label class="check hidden" id="fOkRow"><input type="checkbox" id="fOk">時間我確認過了，取消警示</label>
     <label for="fMap">Google 地圖連結</label><input id="fMap" placeholder="https://maps.app.goo.gl/...">
   </div>
 </form></dialog>
+
+<dialog id="trashDlg">
+  <div class="dlgtop"><button type="button" class="btn grow" data-close>關閉</button></div>
+  <div class="dlg"><h2>已刪除的店</h2><div id="trashList"></div></div>
+</dialog>
 
 <dialog id="askDlg"><div class="dlg">
   <h2 id="askTitle"></h2><p id="askText"></p>
@@ -212,7 +234,7 @@ const GROUP_OF={'早餐':'早餐','飯類便當':'主食','麵食':'主食','異
 const SORTS=['dist','cat','love'];
 const $=id=>document.getElementById(id);
 const icon=(n,c='')=>`<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-let state={stores:[],deleted:[]};
+let state={stores:[],deleted:[],trash:[]}, defs=[];
 let mode='now', page='open', myPos=null, editingId=null, sortMode='dist', timeTouched=false;
 
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
@@ -233,12 +255,28 @@ function parseHours(t){
   }
   return out;
 }
+// 檢查營業時間格式，回傳錯誤說明（沒問題回傳空字串）
+function hoursError(t){
+  t=t.trim(); if(!t||/^(休|休息|公休|店休|24\s*小時)$/.test(t))return '';
+  for(const part of t.split(/[,，、;]/)){
+    const m=part.trim().match(/^(\d{1,2})[:：](\d{2})\s*[-–~～到至]\s*(\d{1,2})[:：](\d{2})$/);
+    if(!m)return '看不懂這個時間，請寫成 11:00-14:00，兩段用逗號隔開';
+    if(+m[1]>24||+m[3]>24||+m[2]>59||+m[4]>59)return '時間超出範圍，小時最多 24、分鐘最多 59';
+  }
+  return '';
+}
+// 某一天的營業時間：有指定日期的特殊時間（節日）就用特殊時間
+function hoursOn(s,d,add){
+  const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+add);
+  const k=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+  return parseHours(s.special?.[k]??s.hours[x.getDay()]);
+}
 function fmt(min){return min>=60?`${Math.floor(min/60)} 小時${min%60?` ${min%60} 分`:''}`:`${min} 分鐘`}
 function hm(x){x=((x%1440)+1440)%1440;return `${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`}
 
 function status(s,d){
-  const wd=d.getDay(), m=d.getHours()*60+d.getMinutes();
-  const today=parseHours(s.hours[wd]), yest=parseHours(s.hours[(wd+6)%7]), tom=parseHours(s.hours[(wd+1)%7]);
+  const m=d.getHours()*60+d.getMinutes();
+  const today=hoursOn(s,d,0), yest=hoursOn(s,d,-1), tom=hoursOn(s,d,1);
   for(const [a,b] of today) if(m>=a&&m<b) return {open:true,closeIn:b-m,until:b};
   for(const [a,b] of yest) if(b>1440&&m<b-1440) return {open:true,closeIn:b-1440-m,until:b-1440};
   let openIn=null;
@@ -260,24 +298,68 @@ function distKm(s){
   const h=Math.sin(dl/2)**2+Math.cos(r(myPos.lat))*Math.cos(r(s.lat))*Math.sin(dg/2)**2;
   return 2*R*Math.asin(Math.sqrt(h));
 }
-function kmText(s){const k=distKm(s);if(k==null)return s.lat==null?'— km':'';return `${k<10?k.toFixed(1):Math.round(k)} km`}
-function byDist(a,b){return (distKm(a)??1e9)-(distKm(b)??1e9)||a.name.localeCompare(b.name,'zh-Hant')}
+// 實際路程：road.km[店 id]＝從 road.lat/lng 出發的開車公里數
+let road=null, roadBusy=false;
+const ROADKEY='eatnow-road';
+const ROAD_API=['https://router.project-osrm.org/table/v1/driving/','https://routing.openstreetmap.de/routed-car/table/v1/driving/'];
+const roadKm=s=>road?.km[s.id]??null;
+async function updateRoad(){
+  if(!myPos||roadBusy)return;
+  const list=state.stores.filter(s=>s.lat!=null).slice(0,99);
+  const moved=!road||distKm(road)>0.1;
+  if(!list.length||(!moved&&list.every(s=>s.id in road.km)))return;
+  roadBusy=true;
+  const from={lat:+myPos.lat.toFixed(4),lng:+myPos.lng.toFixed(4)};
+  const q=[from,...list].map(p=>`${p.lng},${p.lat}`).join(';')+'?sources=0&annotations=distance';
+  for(const api of ROAD_API){
+    try{
+      const res=await fetch(api+q,{signal:AbortSignal.timeout(10000)}), j=await res.json();
+      if(j.code!=='Ok')continue;
+      road={...from,km:Object.fromEntries(list.map((s,i)=>[s.id,j.distances[0][i+1]==null?null:j.distances[0][i+1]/1000]))};
+      lsSet(ROADKEY,road);render();break;
+    }catch(e){}
+  }
+  roadBusy=false;
+}
+function kmText(s){
+  if(s.lat==null)return '— km';
+  const r=roadKm(s), k=r??distKm(s);if(k==null)return '';
+  return `${r==null?'直線 ':''}${k<10?k.toFixed(1):Math.round(k)} km`;
+}
+const sortKm=s=>roadKm(s)??distKm(s)??1e9;
+function byDist(a,b){return sortKm(a)-sortKm(b)||a.name.localeCompare(b.name,'zh-Hant')}
 function mapUrl(s){return s.map||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name)}`}
 const stars=n=>[1,2,3].map(i=>`<svg class="st${i<=n?' on':''}" aria-hidden="true"><use href="#i-star"/></svg>`).join('');
 const telHref=t=>'tel:'+String(t).replace(/[^\d+*#,;]/g,'');
+// 展開中的分類（預設全部收合），記在手機裡
+const FOLDKEY='eatnow-open';
+let opened=new Set();
+const estText=s=>s.est?.length?`週${s.est.map(i=>DAYS[i]).join('、')}時間為推估`:'';
+function foldHead(cls,key,name,n){
+  return `<button class="${cls}" data-fold="${esc(key)}" aria-expanded="${opened.has(key)}">${esc(name)}<span>${n}</span>${icon('chev','chev')}</button>`;
+}
 // 依「第一分類 → 第二分類」兩層排出清單；rows 是 {s,html,dim}，dim 不算進家數
 function grouped(rows){
   const tree={}; let h='';
+  if(!rows.length)return h;
   for(const x of rows)((tree[groupOf(x.s)]??={})[catOf(x.s)]??=[]).push(x);
   const count=l=>l.filter(x=>!x.dim).length;
+  const keys=[];
   for(const g of Object.keys(tree).sort(groupSort)){
-    const cats=Object.keys(tree[g]).sort(catSort);
-    h+=`<div class="group">${esc(g)}<span>${count(cats.flatMap(c=>tree[g][c]))}</span></div>`;
+    const cats=Object.keys(tree[g]).sort(catSort), flat=cats.length===1&&cats[0]===g;
+    keys.push(g);
+    h+=foldHead('group',g,g,count(cats.flatMap(c=>tree[g][c])));
     for(const c of cats){
-      if(!(cats.length===1&&c===g))h+=`<div class="cat">${esc(c)}<span>${count(tree[g][c])}</span></div>`;
-      h+=tree[g][c].map(x=>x.html).join('');
+      const key=g+' / '+c, cards=()=>tree[g][c].map(x=>x.html).join('');
+      if(!flat)keys.push(key);
+      if(!opened.has(g))continue;
+      if(flat){h+=cards();continue}
+      h+=foldHead('cat',key,c,count(tree[g][c]));
+      if(opened.has(key))h+=cards();
     }
   }
+  const all=keys.every(k=>opened.has(k));
+  h=`<div class="foldall"><button class="btn" data-foldall="${all?'':esc(JSON.stringify(keys))}">${all?'全部收合':'全部展開'}</button></div>`+h;
   return h;
 }
 
@@ -292,7 +374,7 @@ function card(s,st,{soon=false,showCat=false}={}){
     <div class="main" data-edit="${s.id}">
       <div class="name">${esc(s.name)}</div>
       <div class="items">${s.items?esc(s.items):'點這裡填要吃的品項'}</div>
-      <div class="meta">${badge}<span class="km">${kmText(s)}</span>${showCat?`<span>${esc(catOf(s))}</span>`:''}</div>
+      <div class="meta">${badge}<span class="km">${kmText(s)}</span>${showCat?`<span>${esc(catOf(s))}</span>`:''}${s.est?.length?`<span class="est">${icon('alert','s')}${estText(s)}</span>`:''}</div>
     </div>
     <div class="side">
       <button class="love" data-love="${s.id}" aria-label="喜愛程度 ${love} 顆星，點一下加一顆">${stars(love)}</button>
@@ -346,7 +428,8 @@ function locate(manual){
   if(manual)hint.textContent='正在取得位置…';
   navigator.geolocation.getCurrentPosition(p=>{
     myPos={lat:p.coords.latitude,lng:p.coords.longitude};lsSet(POSKEY,myPos);
-    if(manual)hint.textContent='位置已更新。';render();
+    if(road&&distKm(road)>0.1)road=null;
+    if(manual)hint.textContent='位置已更新。';render();updateRoad();
   },()=>{if(manual)hint.textContent='取得位置失敗：請到 設定 → Safari → 位置 允許，或再按一次。'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 }
 document.getElementById('locBtn').onclick=()=>locate(true);
@@ -383,6 +466,12 @@ document.querySelector('nav').onclick=e=>{
   window.scrollTo(0,0);
 };
 document.body.addEventListener('click',e=>{
+  const fa=e.target.closest('[data-foldall]'), fo=e.target.closest('[data-fold]');
+  if(fa||fo){
+    if(fa){if(fa.dataset.foldall)JSON.parse(fa.dataset.foldall).forEach(k=>opened.add(k));else opened.clear()}
+    else{const k=fo.dataset.fold;opened.has(k)?opened.delete(k):opened.add(k)}
+    lsSet(FOLDKEY,[...opened]);render();return;
+  }
   const lv=e.target.closest('[data-love]');
   if(lv){const s=state.stores.find(x=>x.id===lv.dataset.love);s.love=((s.love||0)+1)%4;save();render();return}
   const ed=e.target.closest('[data-edit]');
@@ -463,29 +552,47 @@ function openEdit(id){
   $('fTel').value=s.tel||'';
   fillSelect($('fCat2'),[...new Set([...GROUP_ORDER,...state.stores.map(groupOf)])].sort(groupSort),groupOf(s));
   fillCats(groupOf(s),catOf(s));
-  document.getElementById('fHours').innerHTML=[1,2,3,4,5,6,0].map(i=>`<span>週${DAYS[i]}</span><input data-day="${i}" aria-label="週${DAYS[i]}營業時間" value="${esc(s.hours[i])}">`).join('');
+  document.getElementById('fHours').innerHTML=[1,2,3,4,5,6,0].map(i=>`<span>週${DAYS[i]}</span><input data-day="${i}" aria-label="週${DAYS[i]}營業時間" value="${esc(s.hours[i])}"><div class="err hidden" data-err="${i}"></div>`).join('');
+  $('fOk').checked=false;$('fOkRow').classList.toggle('hidden',!s.est?.length);
   dlg.showModal();dlg.scrollTop=0;
 }
 $('delBtn').onclick=()=>{
   const s=state.stores.find(x=>x.id===editingId);if(!s)return;
-  ask('確定刪除這家店？',`「${s.name}」會從清單移除，品項和星星也會一起刪掉。`,'確定刪除',()=>{
-    state.stores=state.stores.filter(x=>x!==s);state.deleted.push(s.id);
+  ask('確定刪除這家店？',`「${s.name}」會從清單移除。之後可以到全部店家最下面的「已刪除的店」復原。`,'確定刪除',()=>{
+    state.stores=state.stores.filter(x=>x!==s);state.deleted.push(s.id);state.trash.push(s);
     dlg.close();save();render();
   });
 };
 $('editForm').addEventListener('submit',e=>{
   e.preventDefault();
   const s=state.stores.find(x=>x.id===editingId);if(!s)return;
-  const hours=Array(7).fill('');
+  const hours=Array(7).fill('');let bad=null;
+  document.querySelectorAll('#fHours input').forEach(x=>{
+    const msg=hoursError(x.value), er=document.querySelector(`#fHours [data-err="${x.dataset.day}"]`);
+    er.textContent=msg;er.classList.toggle('hidden',!msg);x.classList.toggle('bad',!!msg);if(msg)bad??=x;
+  });
+  if(bad){bad.scrollIntoView({block:'center'});bad.focus({preventScroll:true});return}
   document.querySelectorAll('#fHours input').forEach(x=>hours[+x.dataset.day]=x.value.trim());
   const changedHours=hours.join('|')!==s.hours.join('|'), tel=$('fTel').value.trim();
   const cat2=readSelect($('fCat2'),groupOf(s));
   Object.assign(s,{name:$('fName').value.trim()||s.name,cat:readSelect($('fCat'),catOf(s)),cat2,
     items:$('fItems').value.trim(),map:$('fMap').value.trim(),hours,edited:true});
   if(tel||s.tel!=null)s.tel=tel;
-  if(changedHours){s.note='';if(hours.some(Boolean))s.todo=false}
+  if(changedHours||$('fOk').checked){s.hoursEdited=true;s.note='';delete s.est;delete s.special;if(hours.some(Boolean))s.todo=false}
   dlg.close();save();render();
 });
+
+// ---- 已刪除的店
+function renderTrash(){
+  $('trashList').innerHTML=state.trash.map(s=>`<div class="trash"><div>${esc(s.name)}</div><button class="btn" data-restore="${esc(s.id)}">復原</button></div>`).join('')||'<div class="hint">沒有已刪除的店。</div>';
+}
+$('trashBtn').onclick=()=>{renderTrash();$('trashDlg').showModal()};
+$('trashList').onclick=e=>{
+  const b=e.target.closest('[data-restore]');if(!b)return;
+  const s=state.trash.find(x=>x.id===b.dataset.restore);
+  state.trash=state.trash.filter(x=>x!==s);state.deleted=state.deleted.filter(id=>id!==s.id);
+  state.stores.push(s);merge(defs);save();render();renderTrash();updateRoad();
+};
 
 // ---- 備份
 document.getElementById('exportBtn').onclick=()=>{
@@ -496,17 +603,23 @@ document.getElementById('exportBtn').onclick=()=>{
 document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
 document.getElementById('importFile').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
-  try{const s=JSON.parse(await f.text());if(!s.stores)throw 0;state=normalize(s);save();render();alert('已匯入')}catch(err){alert('檔案格式不對')}
+  e.target.value='';
+  let s;
+  try{s=JSON.parse(await f.text());if(!Array.isArray(s.stores)||!s.stores.every(x=>x.id&&x.name&&Array.isArray(x.hours)&&x.hours.length===7))throw 0}
+  catch(err){alert('這不是「現在吃什麼」的備份檔，沒有匯入。');return}
+  ask('匯入這份備份？',`手機裡現在的 ${state.stores.length} 家店會換成備份檔裡的 ${s.stores.length} 家，你現在的品項、星星和分類都會被蓋掉。`,'確定匯入',()=>{
+    state=normalize(s);merge(defs);save();render();updateRoad();
+  });
 };
-$('resetBtn').onclick=()=>ask('還原預設資料？','你改過的分類、品項、星星和新增的店都會清掉。','確定還原',async()=>{
-  let defs;try{defs=await fetchDefault()}catch(e){alert('讀不到預設資料，請確認網路後再試');return}
-  state={stores:defs,deleted:[]};save();render();
+$('resetBtn').onclick=()=>ask('還原預設資料？','你改過的分類、品項、星星、新增的店和已刪除清單都會清掉。','確定還原',async()=>{
+  try{defs=await fetchDefault()}catch(e){alert('讀不到預設資料，請確認網路後再試');return}
+  state=normalize({stores:structuredClone(defs)});save();render();updateRoad();
 });
 async function fetchDefault(){const r=await fetch('stores.json?'+Date.now());return r.json()}
 
 // 舊版資料轉換（favs → love）
 function normalize(s){
-  s.deleted??=[];
+  s.deleted??=[];s.trash??=[];
   if(s.favs){for(const st of s.stores)if(s.favs.includes(st.id)&&!st.love)st.love=2;delete s.favs}
   return s;
 }
@@ -523,15 +636,25 @@ function merge(defs){
   for(const d of defs){
     const cur=byId.get(d.id);
     if(cur){
-      if(cur.todo||(!cur.edited&&JSON.stringify(cur.hours)!==JSON.stringify(d.hours))){Object.assign(cur,{...d,...kept(cur,d)});changed=true}
+      if(cur.todo){Object.assign(cur,{...d,...kept(cur,d)});changed=true}
+      // 只有親手改過時間的店才不跟著更新（舊資料沒有這個記號，用時間是否不同來判斷）
+      cur.hoursEdited??=!!cur.edited&&JSON.stringify(cur.hours)!==JSON.stringify(d.hours);
+      const pack=x=>JSON.stringify([x.hours,x.note||'',x.est||null,x.special||null]);
+      if(!cur.hoursEdited&&pack(cur)!==pack(d)){
+        cur.hours=[...d.hours];cur.note=d.note||'';cur.est=d.est;cur.special=d.special;changed=true;
+      }
       if(cur.tel==null&&d.tel){cur.tel=d.tel;changed=true}
       if(cur.lat==null&&d.lat!=null){cur.lat=d.lat;cur.lng=d.lng;changed=true}
       continue;
     }
-    if(state.deleted.includes(d.id))continue;
+    if(state.deleted.includes(d.id)){
+      if(!state.trash.some(s=>s.id===d.id)){state.trash.push(structuredClone(d));changed=true} // 舊版刪掉的店也能復原
+      continue;
+    }
+    if(d.src&&state.trash.some(s=>s.map&&s.map.trim()===d.src.trim()))continue;
     const todo=state.stores.find(s=>s.todo&&d.src&&s.map&&s.map.trim()===d.src.trim());
     if(todo){Object.assign(todo,{...d,...kept(todo,d)});changed=true}
-    else{state.stores.push({...d});changed=true}
+    else{state.stores.push(structuredClone(d));changed=true}
   }
   if(changed)save();
 }
@@ -540,12 +663,12 @@ function merge(defs){
   sortMode=lsGet(SORTKEY);if(!SORTS.includes(sortMode))sortMode='dist';
   myPos=lsGet(POSKEY);
   const saved=lsGet(KEY);
-  let defs=[];
+  opened=new Set(lsGet(FOLDKEY)||[]);road=lsGet(ROADKEY);
   try{defs=await fetchDefault()}catch(e){}
   if(saved&&saved.stores){state=normalize(saved);merge(defs)}
-  else state={stores:defs,deleted:[]};
+  else state=normalize({stores:structuredClone(defs)});
   save();render();
-  locate(false);
+  locate(false);updateRoad();
   setInterval(()=>{if(mode==='now'||!timeTouched){if(!timeTouched&&document.activeElement!==$('timeInput'))setInputNow();render()}},30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){render()}});
 })();
