@@ -112,9 +112,12 @@ button.cat{color:var(--accent);padding-left:12px}
 .chips.sub button{background:transparent;min-height:36px;font-size:13.5px}
 .chips.sub button[aria-pressed=true]{background:var(--accent-soft)}
 .hint{font-size:13px;color:var(--sub);margin:8px 0 10px;line-height:1.55}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--field);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
-nav button{flex:1;border:0;background:transparent;padding:9px 0 8px;font-size:13px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:3px}
-nav button .i{width:23px;height:23px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--field);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6;transition:transform .25s ease}
+/* 往下滑時藏起來，往上滑再出現 */
+nav.hide{transform:translateY(100%)}
+@media (prefers-reduced-motion:reduce){nav{transition:none}}
+nav button{flex:1;border:0;background:transparent;padding:12px 0 11px;font-size:14px;color:var(--sub);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;min-width:0;white-space:nowrap}
+nav button .i{width:21px;height:21px}
 nav button.on{color:var(--accent);font-weight:700}
 dialog{border:1px solid var(--line);border-radius:12px;padding:0;width:min(520px,calc(100vw - 20px));max-width:none;max-height:90vh;max-height:90dvh;background:var(--card);color:var(--ink);overscroll-behavior:contain}
 dialog::backdrop{background:rgba(2,5,12,.75)}
@@ -142,7 +145,8 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
 .note{font-size:13px;color:var(--warn);margin-top:8px;line-height:1.5}
 .empty-msg.short{padding:28px 10px 18px}
 .subhead{font-size:14px;font-weight:600;color:var(--sub);margin:0 0 8px}
-.posage{display:flex;align-items:center;gap:6px;width:100%;margin-top:8px;border:0;background:transparent;color:var(--sub);font-size:13px;padding:2px 0;min-height:30px;text-align:left}
+.posage{margin-left:auto;display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--sub);font-family:inherit;font-size:12.5px;font-weight:500;padding:4px 6px;min-height:32px;border-radius:6px;white-space:nowrap}
+.posage:not(.hidden)+.clock{margin-left:6px}
 .posage.old{color:var(--warn)}
 .searchrow{margin:4px 0 10px}
 .searchrow input{width:100%;font-family:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);min-height:44px}
@@ -171,7 +175,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200l-5.600 3.100L7.600 14 3 9.600l6.300-.8Z"/></symbol>
 </svg>
 <header>
-  <h1><svg class="i"><use href="#i-bowl"/></svg>現在吃什麼 <span class="clock" id="clock"></span></h1>
+  <h1><svg class="i"><use href="#i-bowl"/></svg>現在吃什麼 <button class="posage" id="posAge"></button><span class="clock" id="clock"></span></h1>
   <div class="toolrow">
     <div class="seg" id="modeSeg" role="group" aria-label="時間">
       <button data-mode="now" class="on">現在</button>
@@ -187,7 +191,6 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
     <input type="datetime-local" id="timeInput" aria-label="設定時間">
     <button class="btn hidden" id="timeReset">重置時間</button>
   </div>
-  <button class="posage hidden" id="posAge"></button>
   <button class="bkwarn hidden" id="bkWarn"><svg class="i"><use href="#i-alert"/></svg>同步停住了，點這裡處理</button>
 </header>
 
@@ -564,16 +567,26 @@ function pickOne(){
 $('pickAgain').onclick=pickOne;
 $('pickDlg').addEventListener('click',e=>{if(e.target===$('pickDlg'))$('pickDlg').close()}); // 點外面關閉
 // 位置是多久以前定的；超過 30 分鐘換成提醒顏色
+// 放在標題那列，不多佔一行；點一下重新定位
 function renderPosAge(){
   const el=$('posAge');
-  el.classList.toggle('hidden',page==='dist'||!myPos);
-  if(!myPos)return;
-  const min=myPos.at?Math.floor((Date.now()-myPos.at)/60000):null, old=min==null||min>=30;
-  const ago=min<1?'剛剛':min<60?`${min} 分鐘前`:min<1440?`${Math.floor(min/60)} 小時前`:`${Math.floor(min/1440)} 天前`;
-  el.classList.toggle('old',old);
-  el.innerHTML=icon('locate','s')+(min==null?'不確定位置是什麼時候定的':`位置是${min<1?'':' '}${ago}定的`)+(old?'・點這裡重新定位':'');
+  el.classList.toggle('hidden',page==='dist');
+  const min=myPos?.at?Math.floor((Date.now()-myPos.at)/60000):null;
+  const ago=min<1?'剛剛':min<60?` ${min} 分鐘前`:min<1440?` ${Math.floor(min/60)} 小時前`:` ${Math.floor(min/1440)} 天前`;
+  el.classList.toggle('old',min==null||min>=30);
+  el.innerHTML=icon('locate','s')+(!myPos?'還沒定位':min==null?'位置時間不明':'位置'+ago);
+  el.setAttribute('aria-label',`${el.textContent}，點一下重新定位`);
 }
 $('posAge').onclick=()=>locate(true);
+// 底部選單：往下滑超過 8px 就藏起來，往上滑或滑到最底就出現
+let lastY=scrollY;
+addEventListener('scroll',()=>{
+  const y=Math.max(0,scrollY), nav=document.querySelector('nav');
+  const bottom=y+innerHeight>=document.documentElement.scrollHeight-4;
+  if(Math.abs(y-lastY)<8&&!bottom)return;
+  nav.classList.toggle('hide',y>lastY&&y>80&&!bottom);
+  lastY=y;
+},{passive:true});
 function render(){
   const d=curDate();
   document.getElementById('clock').textContent=`週${DAYS[d.getDay()]} ${hm(d.getHours()*60+d.getMinutes())}`;
@@ -1024,7 +1037,6 @@ function merge(defs){
   // 手機裡有存資料就先顯示，不等網路；預設店家資料下載完再合併進來
   if(saved&&saved.stores){state=normalize(saved);render()}
   bkRender();
-  if(!myPos){$('locHint').textContent='按右上角的定位鈕取得位置，就會顯示每家店的距離。';$('locHint').classList.remove('hidden')}
   try{defs=await fetchDefault()}catch(e){}
   if(saved&&saved.stores)merge(defs);
   else state=normalize({stores:structuredClone(defs)});
