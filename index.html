@@ -120,11 +120,12 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
 .dlg input,.dlg textarea,.dlg select{width:100%;font-size:16px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font-family:inherit;min-height:42px}
 .dlg textarea{min-height:68px;display:block}
 .dlg .custom{margin-top:6px}
-.cup{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}
+.cup{margin-bottom:10px}
 .cup .cuptop{display:flex;gap:8px}
 .cup .cuptop input{flex:1;min-width:0}
 .cup .cuptop .btn{padding:0 12px}
-.cup .optname{font-size:13px;color:var(--sub);margin:9px 0 4px}
+.cup .opts{display:none;margin-top:6px}
+.cup.active .opts{display:flex}
 #cupAdd{width:100%}
 .opts{display:flex;gap:5px}
 .opts button{flex:1;min-width:0;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:8px;min-height:42px;padding:0;font-size:14.5px;white-space:nowrap}
@@ -240,7 +241,6 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
     </div>
     <div id="fFood"><label for="fItems">我的最愛</label><textarea id="fItems" placeholder="例如：乾麵加蛋、餛飩湯"></textarea></div>
     <div id="fDrink">
-      <label>我的最愛</label>
       <div id="cups"></div>
       <button type="button" class="btn" id="cupAdd"><svg class="i"><use href="#i-plus"/></svg>再加一杯</button>
     </div>
@@ -436,12 +436,17 @@ function grouped(rows){
   return h;
 }
 
-// 飲料的糖度、冰量
-const SUGARS=['無糖','1分','微糖','半糖','少糖','全糖'], ICES=['去冰','微冰','少冰','正常'];
-const tasteText=s=>[s.sugar==='1分'?'1分糖':s.sugar,s.ice==='正常'?'正常冰':s.ice].filter(Boolean).join('・');
-// 每杯各自的甜度冰塊放在 drinks；舊資料（items/sugar/ice）當成一杯
-const drinksOf=s=>s.drinks||(s.items||s.sugar||s.ice?[{name:s.items||'',sugar:s.sugar||'',ice:s.ice||''}]:[]);
-const drinkLines=s=>drinksOf(s).map(x=>`<div>${x.name?`<span>${esc(x.name)}</span>`:''}${tasteText(x)?`<b>${tasteText(x)}</b>`:''}</div>`).join('');
+// 飲料甜度冰塊快捷鍵：[按鈕文字, 接在品項後面的文字]
+const SUGARS=[['無糖','無糖'],['1分','1分糖'],['微糖','微糖'],['半糖','半糖'],['少糖','少糖'],['全糖','全糖']];
+const ICES=[['去冰','去冰'],['微冰','微冰'],['少冰','少冰'],['正常','正常冰']];
+const TASTE_RE=new RegExp(`^(.*?)[\\s・、]*(${SUGARS.map(x=>x[1]).join('|')})?[\\s・、]*(${ICES.map(x=>x[1]).join('|')})?\\s*$`,'s');
+// 「紅茶加粉角 無糖微冰」拆成 品項、糖度、冰量，只認最後面的甜度冰塊
+function splitTaste(t){const m=t.match(TASTE_RE);return {base:m[1],sugar:m[2]||'',ice:m[3]||''}}
+const joinTaste=p=>[p.base,p.sugar+p.ice].filter(Boolean).join(' ');
+// 每杯一筆文字，存在 drinks:[{name}]；舊資料的 sugar/ice 接到文字後面
+const oldTaste=x=>(x.sugar==='1分'?'1分糖':x.sugar||'')+(x.ice==='正常'?'正常冰':x.ice||'');
+const drinksOf=s=>(s.drinks||[{name:s.items,sugar:s.sugar,ice:s.ice}]).map(x=>[x.name,oldTaste(x)].filter(Boolean).join(' ')).filter(Boolean);
+const drinkLines=s=>drinksOf(s).map(t=>{const p=splitTaste(t),k=p.sugar+p.ice;return `<div>${p.base?`<span>${esc(p.base)}</span>`:''}${k?`<b>${k}</b>`:''}</div>`}).join('');
 function card(s,st,{soon=false,showCat=false}={}){
   let badge='';
   if(s.todo) badge=`<span class="badge b-todo">待補資料</span>`;
@@ -611,26 +616,39 @@ document.getElementById('copyTodoBtn').onclick=async()=>{
 
 // ---- 修改
 const dlg=document.getElementById('dlg');
-// 飲料店的「我的最愛」：一杯一格，各自選糖度、冰量（點一下選，再點一次取消）
-let cups=[];
-const newCup=()=>({name:'',sugar:'',ice:''});
+// 飲料店的「我的最愛」：一格一杯，正在打的那格下面有甜度冰塊快捷鍵
+let cups=[], cupOn=0;
 function renderCups(){
-  const opts=(i,k,list)=>`<div class="opts" role="group" aria-label="第 ${i+1} 杯${k==='sugar'?'糖度':'冰量'}">`+list.map(v=>`<button type="button" data-cup="${i}" data-k="${k}" data-v="${v}" aria-pressed="${cups[i][k]===v}">${v}</button>`).join('')+'</div>';
-  $('cups').innerHTML=cups.map((x,i)=>`<div class="cup">
-    <div class="cuptop"><input data-cupname="${i}" value="${esc(x.name)}" placeholder="例如：珍珠奶茶" aria-label="第 ${i+1} 杯名稱">${cups.length>1?`<button type="button" class="btn danger" data-cupdel="${i}">移除</button>`:''}</div>
-    <div class="optname">糖度</div>${opts(i,'sugar',SUGARS)}
-    <div class="optname">冰量</div>${opts(i,'ice',ICES)}
+  const keys=(i,k,list,name)=>`<div class="opts" role="group" aria-label="${name}">`+list.map(([label,v])=>`<button type="button" data-cup="${i}" data-k="${k}" data-v="${v}">${label}</button>`).join('')+'</div>';
+  $('cups').innerHTML=cups.map((t,i)=>`<div class="cup">
+    <label for="cup${i}">我的最愛${i?` ${i+1}`:''}</label>
+    <div class="cuptop"><input id="cup${i}" data-cupname="${i}" value="${esc(t)}" placeholder="例如：紅茶加粉角" autocomplete="off">${cups.length>1&&t?`<button type="button" class="btn danger" data-cupdel="${i}">移除</button>`:''}</div>
+    ${keys(i,'sugar',SUGARS,'糖度')}${keys(i,'ice',ICES,'冰量')}
   </div>`).join('');
+  markCups();
 }
-$('cups').oninput=e=>{if(e.target.dataset.cupname)cups[e.target.dataset.cupname].name=e.target.value};
+function markCups(){
+  [...$('cups').children].forEach((el,i)=>{
+    el.classList.toggle('active',i===cupOn);
+    const p=splitTaste(cups[i]);
+    el.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',p[b.dataset.k]===b.dataset.v));
+  });
+}
+$('cups').addEventListener('focusin',e=>{if(e.target.dataset.cupname){cupOn=+e.target.dataset.cupname;markCups()}});
+$('cups').addEventListener('mousedown',e=>{if(e.target.closest('[data-k]'))e.preventDefault()}); // 按快捷鍵時手機鍵盤不收起來
+$('cups').oninput=e=>{const i=e.target.dataset.cupname;if(i){cups[i]=e.target.value;markCups()}};
 $('cups').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.cupdel){cups.splice(+b.dataset.cupdel,1);renderCups();return}
-  const c=cups[b.dataset.cup],k=b.dataset.k;c[k]=c[k]===b.dataset.v?'':b.dataset.v;
-  b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===c[k]));
+  if(b.dataset.cupdel){cups.splice(+b.dataset.cupdel,1);cupOn=cups.length-1;renderCups();return}
+  // 沒選過就接上去，選別的就換掉，再按同一個就拿掉
+  const i=b.dataset.cup,k=b.dataset.k,p=splitTaste(cups[i]);
+  p[k]=p[k]===b.dataset.v?'':b.dataset.v;
+  cups[i]=joinTaste(p);$('cup'+i).value=cups[i];markCups();
 };
-$('cupAdd').onclick=()=>{cups.push(newCup());renderCups();$('cups').lastElementChild.querySelector('input').focus()};
-const cupNames=()=>cups.map(x=>x.name.trim()).filter(Boolean).join('、');
+$('cupAdd').onclick=()=>{cups.push('');cupOn=cups.length-1;renderCups();$('cup'+cupOn).focus()};
+const cupList=()=>cups.map(t=>t.trim()).filter(Boolean), cupNames=()=>cupList().join('、');
+// 已經有紀錄時，後面多留一格空的
+function setCups(list){cups=[...list,''];cupOn=cups.length-1;renderCups()}
 function showTaste(){
   const drink=$('fCat2').value==='飲料';
   $('fDrink').classList.toggle('hidden',!drink);$('fFood').classList.toggle('hidden',drink);
@@ -639,7 +657,7 @@ function showTaste(){
 $('fCat2').addEventListener('change',()=>{
   const was=!$('fDrink').classList.contains('hidden');showTaste();
   const now=!$('fDrink').classList.contains('hidden');
-  if(now&&!was&&$('fItems').value.trim()!==cupNames()){cups=[{...newCup(),name:$('fItems').value.trim()}];renderCups()}
+  if(now&&!was&&$('fItems').value.trim()!==cupNames())setCups([$('fItems').value.trim()].filter(Boolean))
   if(was&&!now)$('fItems').value=cupNames();
 });
 // 選單最後一項可以自己打新的名稱
@@ -677,7 +695,7 @@ function openEdit(id){
   $('fTel').value=s.tel||'';
   fillSelect($('fCat2'),[...new Set([...GROUP_ORDER,...state.stores.map(groupOf)])].sort(groupSort),groupOf(s));
   fillCats(groupOf(s),catOf(s));
-  cups=drinksOf(s).map(x=>({...x}));if(!cups.length)cups=[newCup()];renderCups();showTaste();
+  setCups(drinksOf(s));showTaste();
   document.getElementById('fHours').innerHTML=[1,2,3,4,5,6,0].map(i=>`<span>週${DAYS[i]}</span><input data-day="${i}" aria-label="週${DAYS[i]}營業時間" value="${esc(s.hours[i])}"><div class="err hidden" data-err="${i}"></div>`).join('');
   $('fOk').checked=false;$('fOkRow').classList.toggle('hidden',!s.est?.length);
   dlg.showModal();dlg.scrollTop=0;
@@ -706,7 +724,7 @@ $('editForm').addEventListener('submit',e=>{
   if(tel||s.tel!=null)s.tel=tel;
   delete s.drinks;delete s.sugar;delete s.ice;
   if(cat2==='飲料'){
-    s.drinks=cups.map(x=>({...x,name:x.name.trim()})).filter(x=>x.name||x.sugar||x.ice);
+    s.drinks=cupList().map(name=>({name}));
     s.items=cupNames();
   }
   if(changedHours||$('fOk').checked){s.hoursEdited=true;s.note='';delete s.est;delete s.special;if(hours.some(Boolean))s.todo=false}
