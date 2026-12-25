@@ -786,6 +786,9 @@ function openEdit(id){
   document.getElementById('fHours').innerHTML=[1,2,3,4,5,6,0].map(i=>`<span>週${DAYS[i]}</span><input data-day="${i}" aria-label="週${DAYS[i]}營業時間" value="${esc(s.hours[i])}"><div class="err hidden" data-err="${i}"></div>`).join('');
   $('fOk').checked=false;$('fOkRow').classList.toggle('hidden',!s.est?.length);
   dlg.showModal();dlg.scrollTop=0;editBefore=editValues();
+  // 一打開就停在「我的最愛」：飲料停在最後那格空的，吃的停在文字最後面
+  const fav=$('fDrink').classList.contains('hidden')?$('fItems'):$('cup'+cupOn);
+  fav.focus({preventScroll:true});fav.setSelectionRange(fav.value.length,fav.value.length);
 }
 // 點修改頁外面的空白處就關閉；有改過還沒存的話先問
 let editBefore='', downOutside=false;
