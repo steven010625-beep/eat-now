@@ -101,8 +101,13 @@ button.cat{color:var(--accent);padding-left:12px}
 .adv summary::before{content:"▸";transition:transform .15s}
 .adv[open] summary::before{transform:rotate(90deg)}
 .danger-zone{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}
-.todohead{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;margin:14px 0 6px;color:var(--warn)}
-.todohead span{font:500 13px var(--num);color:var(--sub)}
+.toolitem .tval.warn{color:var(--warn);font-weight:600}
+#trashList h2{display:flex;align-items:center;gap:8px;margin:6px 0 4px}
+#trashList h2+.hint{margin-top:0}
+#trashList h2:not(:first-child){margin-top:22px}
+#trashList .cnt{font:500 13px var(--num);color:var(--sub)}
+.trash .tn{flex:1;min-width:0}
+.trash .tn small{display:block;font-size:12.5px;color:var(--sub);margin-top:2px}
 .love{border:0;background:transparent;padding:6px 2px 8px 8px;display:flex;gap:2px}
 .st{width:18px;height:18px;fill:none;stroke:#5a6d8c;stroke-width:1.6;stroke-linejoin:round}
 .st.on{fill:var(--star);stroke:var(--star)}
@@ -234,7 +239,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
   <h2 class="toolhead">資料管理</h2>
   <div class="datalist">
     <button class="toolitem" id="bkBtn"><svg class="i"><use href="#i-cloud"/></svg><span class="tname">備份與同步</span><span class="tval" id="bkVal"></span><svg class="i tgo"><use href="#i-chev"/></svg></button>
-    <button class="toolitem" id="trashBtn"><svg class="i"><use href="#i-trash"/></svg><span class="tname">已刪除的店</span><span class="tval" id="trashVal"></span><svg class="i tgo"><use href="#i-chev"/></svg></button>
+    <button class="toolitem" id="trashBtn"><svg class="i"><use href="#i-trash"/></svg><span class="tname">待補資料與已刪除的店</span><span class="tval" id="trashVal"></span><svg class="i tgo"><use href="#i-chev"/></svg></button>
   </div>
   <details class="adv">
     <summary>進階（匯出、匯入、還原）</summary>
@@ -302,7 +307,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
 
 <dialog id="trashDlg">
   <div class="dlgtop"><button type="button" class="btn grow" data-close>關閉</button></div>
-  <div class="dlg"><h2>已刪除的店</h2><div id="trashList"></div></div>
+  <div class="dlg"><div id="trashList"></div></div>
 </dialog>
 
 <dialog id="bkDlg">
@@ -578,9 +583,7 @@ function renderDist(){
       ||`<div class="empty-msg">找不到「${esc($('q').value.trim())}」</div>`;
     return;
   }
-  const todo=state.stores.filter(s=>s.todo);
-  $('distList').innerHTML=(todo.length?`<div class="todohead">${icon('alert','s')}待補資料<span>${todo.length}</span></div><div class="hint" style="margin-top:0">跟 Claude 說「更新我的新增店家」就會補上營業時間、位置和電話；新增錯的按紅色垃圾桶刪掉。</div>`+todo.map(s=>card(s,status(s,d))).join(''):'')
-    +grouped(state.stores.filter(s=>!s.todo).sort(byDist).map(s=>({s,html:card(s,status(s,d))})));
+  $('distList').innerHTML=grouped(state.stores.filter(s=>!s.todo).sort(byDist).map(s=>({s,html:card(s,status(s,d))})));
   paintTools();
 }
 $('q').oninput=()=>renderDist();
@@ -726,7 +729,7 @@ $('addForm').addEventListener('submit',e=>{
   state.stores.push({id:'u'+Date.now(),name,cat:'待補資料',items:$('aItems').value.trim(),love:0,lat:null,lng:null,map:p.url,hours:Array(7).fill(''),note:'營業時間、位置、電話待補',todo:true});
   addDlg.close();
   save();render();
-  $('dbHint').textContent=`已新增「${name}」。跟 Claude 說「更新我的新增店家」就會幫你補資料。`;
+  $('dbHint').textContent=`已新增「${name}」，放在最下面「待補資料與已刪除的店」。跟 Claude 說「更新我的新增店家」就會幫你補資料。`;
 });
 
 // ---- 修改
@@ -861,10 +864,20 @@ $('editForm').addEventListener('submit',e=>{
 
 // ---- 已刪除的店
 function renderTrash(){
-  $('trashList').innerHTML=state.trash.map(s=>`<div class="trash"><div>${esc(s.name)}</div><button class="btn" data-restore="${esc(s.id)}">復原</button></div>`).join('')||'<div class="hint">沒有已刪除的店。</div>';
+  const todo=state.stores.filter(s=>s.todo);
+  $('trashList').innerHTML=(todo.length?`<h2>待補資料 <span class="cnt">${todo.length}</span></h2>
+      <div class="hint">新增後還沒補營業時間、位置和電話的店。跟 Claude 說「更新我的新增店家」就會補上；新增錯的按刪除，會移到下面的已刪除。</div>`
+      +todo.map(s=>`<div class="trash"><div class="tn">${esc(s.name)}${s.items?`<small>${esc(s.items)}</small>`:''}</div><button class="btn" data-edittodo="${esc(s.id)}">修改</button><button class="btn danger" data-deltodo="${esc(s.id)}">刪除</button></div>`).join(''):'')
+    +`<h2>已刪除的店 <span class="cnt">${state.trash.length}</span></h2>`
+    +(state.trash.map(s=>`<div class="trash"><div class="tn">${esc(s.name)}</div><button class="btn" data-restore="${esc(s.id)}">復原</button></div>`).join('')||'<div class="hint">沒有已刪除的店。</div>');
 }
 $('trashBtn').onclick=()=>{renderTrash();$('trashDlg').showModal()};
 $('trashList').onclick=e=>{
+  const dt=e.target.closest('[data-deltodo]');
+  if(dt){const s=state.stores.find(x=>x.id===dt.dataset.deltodo);if(!s)return;
+    state.stores=state.stores.filter(x=>x!==s);state.deleted.push(s.id);state.trash.unshift(s);save();render();renderTrash();return}
+  const et=e.target.closest('[data-edittodo]');
+  if(et){$('trashDlg').close();openEdit(et.dataset.edittodo);return}
   const b=e.target.closest('[data-restore]');if(!b)return;
   const s=state.trash.find(x=>x.id===b.dataset.restore);
   state.trash=state.trash.filter(x=>x!==s);state.deleted=state.deleted.filter(id=>id!==s.id);
@@ -925,7 +938,10 @@ function paintTools(){
   const v=$('bkVal'),stop=bkState==='stop';
   v.textContent=!bk?'未開啟':stop?'停住了，點這裡處理':bkBusy?'同步中…':bk.at?`已開啟・${ago(bk.at)}同步`:'已開啟';
   v.classList.toggle('bad',!bk||stop);
-  const n=state.trash.length;$('trashBtn').classList.toggle('hidden',!n);$('trashVal').textContent=`${n} 家`;
+  const n=state.trash.length, t=state.stores.filter(s=>s.todo).length;
+  $('trashBtn').classList.toggle('hidden',!n&&!t);
+  $('trashVal').textContent=[t&&`${t} 家待補`,n&&`${n} 家已刪除`].filter(Boolean).join('・');
+  $('trashVal').classList.toggle('warn',!!t);
 }
 function bkRender(){
   const stop=bkState==='stop';
