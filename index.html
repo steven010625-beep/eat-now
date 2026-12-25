@@ -121,6 +121,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-bowl" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-5.5 8.3V21h-7v-1.700A9 9 0 0 1 3 11Z"/><path d="M8 11 18.500 3M12.500 11 21 5.500"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M5.500 8h13l-1.500 13H7ZM4 8h16M12 8l1.500-5.500H17"/><path d="M9.500 17.500v.1M12 15.500v.1M14.500 17.500v.1"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 10v10h16V10M2.500 10 5 4h14l2.500 6Z"/><path d="M9.500 20v-5.500h5V20"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M12 21.500s7-6.300 7-11.700a7 7 0 0 0-14 0c0 5.400 7 11.700 7 11.700Z"/><circle cx="12" cy="9.800" r="2.500"/></symbol>
   <symbol id="i-tel" viewBox="0 0 24 24"><path d="M8.500 3.500H5A1.700 1.700 0 0 0 3.300 5.300 16.500 16.500 0 0 0 18.700 20.700 1.700 1.700 0 0 0 20.500 19v-3.500l-4.700-1.800-1.900 2.200a12.500 12.500 0 0 1-5.800-5.800l2.200-1.900Z"/></symbol>
@@ -147,6 +148,8 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
 
 <main id="pageOpen"></main>
 
+<main id="pageDrink" class="hidden"></main>
+
 <main id="pageDist" class="hidden">
   <div class="bar">
     <button class="btn grow" id="locBtn"><svg class="i"><use href="#i-locate"/></svg>更新位置</button>
@@ -159,7 +162,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
       <button data-sort="love">喜愛</button>
     </div>
   </div>
-  <div class="hint" id="locHint">點店名可以修改。點星星設定喜愛程度，點一次加一顆，三顆後歸零。有星星的店開門前一小時，會先用灰色出現在「能吃的店」。公里數是開車路程，會把你的大概位置傳給 OpenStreetMap 路線服務計算；查不到時顯示「直線」距離。</div>
+  <div class="hint" id="locHint">點店名可以修改。點星星設定喜愛程度，點一次加一顆，三顆後歸零。有星星的店開門前一小時，會先用灰色出現在「能吃的店」或「能喝的店」。公里數是開車路程，會把你的大概位置傳給 OpenStreetMap 路線服務計算；查不到時顯示「直線」距離。</div>
   <div id="distList"></div>
   <div class="bar" style="margin-top:24px">
     <button class="btn" id="bkBtn">自動備份</button>
@@ -174,6 +177,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
 
 <nav>
   <button data-page="open" class="on"><svg class="i"><use href="#i-bowl"/></svg>能吃的店</button>
+  <button data-page="drink"><svg class="i"><use href="#i-cup"/></svg>能喝的店</button>
   <button data-page="dist"><svg class="i"><use href="#i-list"/></svg>全部店家</button>
 </nav>
 
@@ -188,7 +192,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
     <textarea id="aUrl" placeholder="https://maps.app.goo.gl/..."></textarea>
     <label for="aName">店名（分享文字裡有店名會自動帶入）</label>
     <input id="aName" placeholder="例如：阿明麵店">
-    <label for="aItems">我要吃的品項</label>
+    <label for="aItems">我要點的品項</label>
     <textarea id="aItems" placeholder="例如：乾麵加蛋、餛飩湯"></textarea>
     <div class="note hidden" id="aErr">請貼上網址或填店名。</div>
     <div class="hint">新增後會標成「待補資料」。到全部店家最下面按「複製待補資料的網址」傳給 Claude，補好營業時間、位置和電話後，重新打開網頁就會更新，你填的品項和星星會保留。</div>
@@ -208,7 +212,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
       <div><label for="fCat2">第一分類</label><select id="fCat2"></select><input id="fCat2New" class="custom hidden" placeholder="例如：主食" aria-label="新的第一分類名稱"></div>
       <div><label for="fCat">第二分類</label><select id="fCat"></select><input id="fCatNew" class="custom hidden" placeholder="例如：麵食" aria-label="新的第二分類名稱"></div>
     </div>
-    <label for="fItems">我要吃的品項</label><textarea id="fItems" placeholder="例如：乾麵加蛋、餛飩湯"></textarea>
+    <label for="fItems">我要點的品項</label><textarea id="fItems" placeholder="例如：乾麵加蛋、餛飩湯"></textarea>
     <label for="fTel">電話</label><input id="fTel" type="tel" placeholder="例如：03 312 3456">
     <label>營業時間（例如 11:00-14:00, 17:00-20:30；公休寫「休息」或留空；過午夜寫 17:00-01:30）</label>
     <div class="hours" id="fHours"></div>
@@ -262,11 +266,11 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
 <script>
 const KEY='eatnow-v1', POSKEY='eatnow-pos', SORTKEY='eatnow-sort';
 const DAYS=['日','一','二','三','四','五','六'];
-const CAT_ORDER=['早餐','飯類便當','麵食','小吃','異國料理','速食','火鍋麻辣','健康餐','甜點','宵夜','待補資料'];
+const CAT_ORDER=['早餐','飯類便當','麵食','小吃','異國料理','速食','火鍋麻辣','健康餐','甜點','宵夜','手搖飲','紅茶冰','果汁冰飲','待補資料'];
 // 第一分類＝上一層（主食），資料欄位是 cat2；第二分類＝下一層（麵食），欄位是 cat。
 // cat2 沒有另外指定時，依 cat 帶出預設值
-const GROUP_ORDER=['早餐','主食','點心','宵夜','待補資料','未分類'];
-const GROUP_OF={'早餐':'早餐','飯類便當':'主食','麵食':'主食','異國料理':'主食','速食':'主食','火鍋麻辣':'主食','健康餐':'主食','小吃':'點心','甜點':'點心','宵夜':'宵夜','待補資料':'待補資料'};
+const GROUP_ORDER=['早餐','主食','點心','宵夜','飲料','待補資料','未分類'];
+const GROUP_OF={'早餐':'早餐','飯類便當':'主食','麵食':'主食','異國料理':'主食','速食':'主食','火鍋麻辣':'主食','健康餐':'主食','小吃':'點心','甜點':'點心','宵夜':'宵夜','手搖飲':'飲料','紅茶冰':'飲料','果汁冰飲':'飲料','待補資料':'待補資料'};
 const SORTS=['dist','cat','love'];
 const $=id=>document.getElementById(id);
 const icon=(n,c='')=>`<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -341,22 +345,29 @@ const ROAD_API=['https://router.project-osrm.org/table/v1/driving/','https://rou
 const roadKm=s=>road?.km[s.id]??null;
 async function updateRoad(){
   if(!myPos||roadBusy)return;
-  const list=state.stores.filter(s=>s.lat!=null).slice(0,99);
+  const list=state.stores.filter(s=>s.lat!=null);
   const moved=!road||distKm(road)>0.1;
   if(!list.length||(!moved&&list.every(s=>s.id in road.km)))return;
   roadBusy=true;
   const from={lat:+myPos.lat.toFixed(4),lng:+myPos.lng.toFixed(4)};
-  const q=[from,...list].map(p=>`${p.lng},${p.lat}`).join(';')+'?sources=0&annotations=distance';
-  for(const api of ROAD_API){
-    try{
-      const res=await fetch(api+q,{signal:AbortSignal.timeout(10000)}), j=await res.json();
-      if(j.code!=='Ok')continue;
-      road={...from,km:Object.fromEntries(list.map((s,i)=>[s.id,j.distances[0][i+1]==null?null:j.distances[0][i+1]/1000]))};
-      lsSet(ROADKEY,road);render();break;
-    }catch(e){}
+  const km={}; // 服務一次最多 100 個點，分批查；全部查到才採用
+  for(let i=0;i<list.length;i+=90){
+    const part=list.slice(i,i+90), q=[from,...part].map(p=>`${p.lng},${p.lat}`).join(';')+'?sources=0&annotations=distance';
+    let done=false;
+    for(const api of ROAD_API){
+      try{
+        const res=await fetch(api+q,{signal:AbortSignal.timeout(10000)}), j=await res.json();
+        if(j.code!=='Ok')continue;
+        part.forEach((s,n)=>{const m=j.distances[0][n+1];km[s.id]=m==null?null:m/1000});
+        done=true;break;
+      }catch(e){}
+    }
+    if(!done){roadBusy=false;return}
   }
+  road={...from,km};lsSet(ROADKEY,road);render();
   roadBusy=false;
 }
+const isDrink=s=>groupOf(s)==='飲料'; // 第一分類是「飲料」的店放在「能喝的店」
 function kmText(s){
   if(s.lat==null)return '— km';
   const r=roadKm(s), k=r??distKm(s);if(k==null)return '';
@@ -375,7 +386,7 @@ function foldHead(cls,key,name,n){
   return `<button class="${cls}" data-fold="${esc(key)}" aria-expanded="${opened.has(key)}">${esc(name)}<span>${n}</span>${icon('chev','chev')}</button>`;
 }
 // 依「第一分類 → 第二分類」兩層排出清單；rows 是 {s,html,dim}，dim 不算進家數
-function grouped(rows){
+function grouped(rows,hideGroup=false){ // hideGroup：只有一個第一分類時不顯示它的標題
   const tree={}; let h='';
   if(!rows.length)return h;
   for(const x of rows)((tree[groupOf(x.s)]??={})[catOf(x.s)]??=[]).push(x);
@@ -383,14 +394,13 @@ function grouped(rows){
   const keys=[];
   for(const g of Object.keys(tree).sort(groupSort)){
     const cats=Object.keys(tree[g]).sort(catSort), flat=cats.length===1&&cats[0]===g;
-    keys.push(g);
-    h+=foldHead('group',g,g,count(cats.flatMap(c=>tree[g][c])));
+    if(!hideGroup){keys.push(g);h+=foldHead('group',g,g,count(cats.flatMap(c=>tree[g][c])))}
     for(const c of cats){
       const key=g+' / '+c, cards=()=>tree[g][c].map(x=>x.html).join('');
       if(!flat)keys.push(key);
-      if(!opened.has(g))continue;
+      if(!hideGroup&&!opened.has(g))continue;
       if(flat){h+=cards();continue}
-      h+=foldHead('cat',key,c,count(tree[g][c]));
+      h+=foldHead(hideGroup?'group':'cat',key,c,count(tree[g][c]));
       if(opened.has(key))h+=cards();
     }
   }
@@ -409,7 +419,7 @@ function card(s,st,{soon=false,showCat=false}={}){
   return `<div class="card${soon?' soon':''}">
     <div class="main" data-edit="${s.id}">
       <div class="name">${esc(s.name)}</div>
-      <div class="items">${s.items?esc(s.items):'點這裡填要吃的品項'}</div>
+      <div class="items">${s.items?esc(s.items):`點這裡填要${isDrink(s)?'喝':'吃'}的品項`}</div>
       <div class="meta">${badge}<span class="km">${kmText(s)}</span>${showCat?`<span>${esc(catOf(s))}</span>`:''}${s.est?.length?`<span class="est">${icon('alert','s')}${estText(s)}</span>`:''}</div>
     </div>
     <div class="side">
@@ -422,18 +432,18 @@ function card(s,st,{soon=false,showCat=false}={}){
   </div>`;
 }
 
-function renderOpen(){
+function renderOpen(pageId,drink){
   const d=curDate(), rows=[];
   for(const s of state.stores){
-    if(s.todo)continue;
+    if(s.todo||isDrink(s)!==drink)continue;
     const st=status(s,d);
     const soon=!st.open&&(s.love||0)>0&&st.openIn!=null&&st.openIn<=60;
     if(!st.open&&!soon)continue;
     rows.push({s,dim:soon,html:card(s,st,{soon})});
   }
   rows.sort((x,y)=>(x.dim-y.dim)||((y.s.love||0)-(x.s.love||0))||byDist(x.s,y.s));
-  const h=grouped(rows);
-  document.getElementById('pageOpen').innerHTML=h||`<div class="empty-msg">${icon('moon')}週${DAYS[d.getDay()]} ${hm(d.getHours()*60+d.getMinutes())} 沒有店家營業</div>`;
+  const h=grouped(rows,drink);
+  $(pageId).innerHTML=h||`<div class="empty-msg">${icon('moon')}週${DAYS[d.getDay()]} ${hm(d.getHours()*60+d.getMinutes())} 沒有${drink?'飲料店':'店家'}營業</div>`;
 }
 function renderDist(){
   const d=curDate(), list=[...state.stores];
@@ -454,7 +464,7 @@ function renderDist(){
 function render(){
   const d=curDate();
   document.getElementById('clock').textContent=`週${DAYS[d.getDay()]} ${hm(d.getHours()*60+d.getMinutes())}`;
-  renderOpen(); renderDist();
+  renderOpen('pageOpen',false); renderOpen('pageDrink',true); renderDist();
 }
 
 // ---- 位置
@@ -496,7 +506,8 @@ $('timeReset').onclick=()=>{setInputNow();render()};
 document.querySelector('nav').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;page=b.dataset.page;
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
-  document.getElementById('pageOpen').classList.toggle('hidden',page!=='open');
+  $('pageOpen').classList.toggle('hidden',page!=='open');
+  $('pageDrink').classList.toggle('hidden',page!=='drink');
   document.getElementById('pageDist').classList.toggle('hidden',page!=='dist');
   if(page==='dist')locate(false);
   window.scrollTo(0,0);
@@ -504,7 +515,7 @@ document.querySelector('nav').onclick=e=>{
 document.body.addEventListener('click',e=>{
   const fa=e.target.closest('[data-foldall]'), fo=e.target.closest('[data-fold]');
   if(fa||fo){
-    if(fa){if(fa.dataset.foldall)JSON.parse(fa.dataset.foldall).forEach(k=>opened.add(k));else opened.clear()}
+    if(fa){if(fa.dataset.foldall)JSON.parse(fa.dataset.foldall).forEach(k=>opened.add(k));else e.target.closest('main').querySelectorAll('[data-fold]').forEach(x=>opened.delete(x.dataset.fold))}
     else{const k=fo.dataset.fold;opened.has(k)?opened.delete(k):opened.add(k)}
     lsSet(FOLDKEY,[...opened]);render();return;
   }

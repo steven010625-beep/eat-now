@@ -762,5 +762,1424 @@
   ],
   "note": "",
   "tel": "0936 031 965"
+ },
+ {
+  "id": "dc413423b",
+  "name": "吉茶茶飲",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.04638,
+  "lng": 121.291629,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%90%89%E8%8C%B6%E8%8C%B6%E9%A3%B2%20%E5%A5%B6%E9%85%A5%E5%8E%9A%E7%89%87%5B%E5%8D%97%E5%B4%81%E6%9C%80%E5%A5%BD%E5%90%83%E7%9A%84%E5%A5%B6%E9%85%A5%E5%8E%9A%E7%89%87%5D&query_place_id=ChIJ7UI8BJgfaDQRO0ITxCWlUkY",
+  "ftid": "0x34681f98043c42ed:0x4652a525c413423b",
+  "hours": [
+   "12:00-20:00",
+   "休息",
+   "12:00-21:30",
+   "12:00-21:30",
+   "12:00-21:30",
+   "12:00-22:00",
+   "12:00-22:00"
+  ],
+  "note": "週六時間為推估：Google 上寫營業到隔天早上 10 點，應該是填錯，先當成 22:00，請確認",
+  "tel": "03 352 6670",
+  "est": [
+   6
+  ]
+ },
+ {
+  "id": "d869e7a3e",
+  "name": "念念泡沫紅茶店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.046963,
+  "lng": 121.291634,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%BF%B5%E5%BF%B5%E6%B3%A1%E6%B2%AB%E7%B4%85%E8%8C%B6%E5%BA%97%E3%80%8A%E6%8E%A8%E8%96%A6%E6%89%8B%E6%90%96%E3%80%8B%E8%98%86%E7%AB%B9%E5%8D%80%E5%BF%85%E5%96%9D%E9%A3%B2%E6%96%99%EF%BD%9C%E7%89%B9%E8%89%B2%E9%A3%B2%E5%93%81%EF%BD%9C%E8%8C%B6%E9%A3%B2%E6%8E%A8%E8%96%A6%EF%BD%9C%E7%86%B1%E8%B3%A3%E9%A3%B2%E6%96%99%EF%BD%9C%E5%A5%BD%E5%96%9D%E6%89%8B%E6%90%96%EF%BD%9C%E7%B6%B2%E7%BE%8E%E9%A3%B2%E6%96%99%E5%BA%97%EF%BD%9C%E6%89%93%E5%8D%A1%E9%A3%B2%E6%96%99%E5%BA%97&query_place_id=ChIJ3WF8lUgfaDQRPnqehkY_DGU",
+  "ftid": "0x34681f48957c61dd:0x650c3f46869e7a3e",
+  "hours": [
+   "10:30-21:30",
+   "10:30-21:30",
+   "10:30-21:30",
+   "10:30-21:30",
+   "10:30-21:30",
+   "10:30-21:30",
+   "10:30-21:30"
+  ],
+  "note": "",
+  "tel": "03 212 5217"
+ },
+ {
+  "id": "dd4e3b52d",
+  "name": "龍角 DragonHorn 南崁新南店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.047076,
+  "lng": 121.293752,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E9%BE%8D%E8%A7%92%20DragonHorn%20%E5%8D%97%E5%B4%81%E6%96%B0%E5%8D%97%E5%BA%97&query_place_id=ChIJqyxynfcfaDQRLbXj1J4VC_4",
+  "ftid": "0x34681ff79d722cab:0xfe0b159ed4e3b52d",
+  "hours": [
+   "10:00-18:00",
+   "10:00-20:00",
+   "10:00-20:00",
+   "10:00-20:00",
+   "10:00-20:00",
+   "10:00-20:00",
+   "10:00-20:00"
+  ],
+  "note": "",
+  "tel": "03 321 2327"
+ },
+ {
+  "id": "d84716eed",
+  "name": "CoCo都可 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.046857,
+  "lng": 121.29391,
+  "map": "https://www.google.com/maps/search/?api=1&query=CoCo%E9%83%BD%E5%8F%AF%20%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJd0o28NwfaDQR7W5xhOVmt3s",
+  "ftid": "0x34681fdcf0364a77:0x7bb766e584716eed",
+  "hours": [
+   "10:00-22:45",
+   "10:00-22:45",
+   "10:00-22:45",
+   "10:00-22:45",
+   "10:00-22:45",
+   "10:00-22:45",
+   "10:00-22:45"
+  ],
+  "note": "",
+  "tel": "03 212 3209"
+ },
+ {
+  "id": "db68cd7d8",
+  "name": "迷客夏 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.047421,
+  "lng": 121.29396,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E8%BF%B7%E5%AE%A2%E5%A4%8FMilksha%20%E6%A1%83%E5%9C%92%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJzXDLBg-gQjQR2NeMtu1bFf8",
+  "ftid": "0x3442a00f06cb70cd:0xff155bedb68cd7d8",
+  "hours": [
+   "11:00-21:30",
+   "10:00-21:30",
+   "10:00-21:30",
+   "10:00-21:30",
+   "10:00-21:30",
+   "10:00-21:30",
+   "10:00-21:30"
+  ],
+  "note": "",
+  "tel": "03 312 6488"
+ },
+ {
+  "id": "d10f5370d",
+  "name": "林三茶研所 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.047738,
+  "lng": 121.293718,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E6%9E%97%E4%B8%89%E8%8C%B6%E7%A0%94%E6%89%80%20%E8%98%86%E7%AB%B9%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJU9ui7yyhQjQRDTf1EOGBVDA",
+  "ftid": "0x3442a12cefa2db53:0x305481e110f5370d",
+  "hours": [
+   "09:00-21:00",
+   "09:00-21:00",
+   "09:00-21:00",
+   "09:00-21:00",
+   "09:00-21:00",
+   "09:00-21:00",
+   "09:00-21:00"
+  ],
+  "note": "",
+  "tel": "03 353 0486"
+ },
+ {
+  "id": "db56fc715",
+  "name": "泰讚了 泰式奶茶 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.047886,
+  "lng": 121.293582,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E6%B3%B0%E8%AE%9A%E4%BA%86thai%20like%20tea%20%E6%B3%B0%E5%BC%8F%E5%A5%B6%E8%8C%B6%20%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJczffySmhQjQRFcdvtcbUm1c",
+  "ftid": "0x3442a129c9df3773:0x579bd4c6b56fc715",
+  "hours": [
+   "休息",
+   "休息",
+   "10:00-21:00",
+   "10:00-21:00",
+   "10:00-21:00",
+   "10:00-22:00",
+   "10:00-22:00"
+  ],
+  "note": "",
+  "tel": "0932 806 650"
+ },
+ {
+  "id": "d795d52a3",
+  "name": "春芳號 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.046207,
+  "lng": 121.294434,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E6%98%A5%E8%8A%B3%E8%99%9F%E6%A1%83%E5%9C%92%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJ2faGMosfaDQRo1JdedbLrX4",
+  "ftid": "0x34681f8b3286f6d9:0x7eadcbd6795d52a3",
+  "hours": [
+   "11:30-20:30",
+   "10:30-21:00",
+   "10:30-21:00",
+   "10:30-21:00",
+   "10:30-21:00",
+   "10:30-21:00",
+   "11:30-20:30"
+  ],
+  "note": "週五時間為推估：Google 這幾天顯示的是節日特殊時間，平常時間是推估的，請確認",
+  "tel": "03 353 0636",
+  "est": [
+   5
+  ],
+  "special": {}
+ },
+ {
+  "id": "d618840ef",
+  "name": "麻古茶坊 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.047974,
+  "lng": 121.293638,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E9%BA%BB%E5%8F%A4%E8%8C%B6%E5%9D%8A%20%E6%A1%83%E5%9C%92%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJ73aNMXagQjQR70CIYUqsAYQ",
+  "ftid": "0x3442a076318d76ef:0x8401ac4a618840ef",
+  "hours": [
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00"
+  ],
+  "note": "週五時間為推估：Google 這幾天顯示的是節日特殊時間，平常時間是推估的，請確認",
+  "tel": "03 311 3877",
+  "est": [
+   5
+  ],
+  "special": {
+   "2026-12-25": "11:00-21:30"
+  }
+ },
+ {
+  "id": "d562f0255",
+  "name": "茶湯會 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.047798,
+  "lng": 121.293969,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E8%8C%B6%E6%B9%AF%E6%9C%83%20%E6%A1%83%E5%9C%92%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJXYY0FTA2aDQRVQIvVs2jRsM",
+  "ftid": "0x346836301534865d:0xc346a3cd562f0255",
+  "hours": [
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00"
+  ],
+  "note": "",
+  "tel": "03 212 1868"
+ },
+ {
+  "id": "dc0ae2212",
+  "name": "龜記茗品 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.047477,
+  "lng": 121.294446,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E9%BE%9C%E8%A8%98%E8%8C%97%E5%93%81-%E6%A1%83%E5%9C%92%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJ8VozVLmhQjQREiKuwMSrzlA",
+  "ftid": "0x3442a1b954335af1:0x50ceabc4c0ae2212",
+  "hours": [
+   "10:00-21:00",
+   "10:00-21:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00"
+  ],
+  "note": "",
+  "tel": "03 322 5775"
+ },
+ {
+  "id": "dcaf0182b",
+  "name": "嗑以茶 COYTEA 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.048116,
+  "lng": 121.293852,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%97%91%E4%BB%A5%E8%8C%B6COYTEA_%E6%A1%83%E5%9C%92%E5%8D%97%E5%B4%81%E5%BA%97%28%E9%BB%9E%E9%81%B8%E7%B6%B2%E7%AB%99%E5%8F%AF%E9%80%A3%E7%B5%90%E7%B7%9A%E4%B8%8A%E9%BB%9E%E9%A4%90%29&query_place_id=ChIJD19NEEyhQjQRKxjwyk3tmPw",
+  "ftid": "0x3442a14c104d5f0f:0xfc98ed4dcaf0182b",
+  "hours": [
+   "09:45-22:00",
+   "09:30-22:00",
+   "09:30-22:00",
+   "09:30-22:00",
+   "09:30-22:00",
+   "09:30-22:00",
+   "09:45-22:00"
+  ],
+  "note": "",
+  "tel": "03 352 5888"
+ },
+ {
+  "id": "d2b206b1e",
+  "name": "茶森林",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.04749,
+  "lng": 121.294502,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E8%8C%B6%E6%A3%AE%E6%9E%97&query_place_id=ChIJ5XDbT-KhQjQRHmsgKwEJN_k",
+  "ftid": "0x3442a1e24fdb70e5:0xf93709012b206b1e",
+  "hours": [
+   "10:00-23:59",
+   "10:00-23:59",
+   "10:00-23:59",
+   "10:00-23:59",
+   "10:00-23:59",
+   "10:00-23:59",
+   "10:00-23:59"
+  ],
+  "note": "",
+  "tel": "03 322 9020"
+ },
+ {
+  "id": "d4bbfaee4",
+  "name": "可不可熟成茶行 忠孝西店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.044471,
+  "lng": 121.292976,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%8F%AF%E4%B8%8D%E5%8F%AF%E7%86%9F%E6%88%90%E8%8C%B6%E8%A1%8C-%E5%8D%97%E5%B4%81%E5%BF%A0%E5%AD%9D%E8%A5%BF&query_place_id=ChIJEeXhiXYfaDQR5K6_Swz5k3E",
+  "ftid": "0x34681f7689e1e511:0x7193f90c4bbfaee4",
+  "hours": [
+   "10:00-20:30",
+   "10:00-20:30",
+   "10:00-20:30",
+   "10:00-20:30",
+   "10:00-20:30",
+   "10:00-20:30",
+   "10:00-20:30"
+  ],
+  "note": "",
+  "tel": "03 321 7711"
+ },
+ {
+  "id": "dc77130e3",
+  "name": "厚味茶理 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.04839,
+  "lng": 121.293455,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%8E%9A%E5%91%B3%E8%8C%B6%E7%90%86-%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJzcNVXJyhQjQR4zBxx6DmO_U",
+  "ftid": "0x3442a19c5c55c3cd:0xf53be6a0c77130e3",
+  "hours": [
+   "10:00-21:30",
+   "10:00-21:30",
+   "10:00-21:30",
+   "10:00-21:30",
+   "10:00-21:30",
+   "10:00-21:30",
+   "10:00-21:30"
+  ],
+  "note": "",
+  "tel": "03 312 1258"
+ },
+ {
+  "id": "d0fb651dd",
+  "name": "拾汣茶屋 南崁中正店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.048347,
+  "lng": 121.291313,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E6%8B%BE%E6%B1%A3%E8%8C%B6%E5%B1%8B%20%E5%8D%97%E5%B4%81%E4%B8%AD%E6%AD%A3%E5%BA%97&query_place_id=ChIJz2dbM5WhQjQR3VG2D5d87C0",
+  "ftid": "0x3442a195335b67cf:0x2dec7c970fb651dd",
+  "hours": [
+   "10:00-00:30",
+   "10:00-00:30",
+   "10:00-00:30",
+   "10:00-00:30",
+   "10:00-00:30",
+   "10:00-00:30",
+   "10:00-00:30"
+  ],
+  "note": "",
+  "tel": "03 353 0691"
+ },
+ {
+  "id": "d6597b294",
+  "name": "迷客夏 忠孝西店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.044355,
+  "lng": 121.293155,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E8%BF%B7%E5%AE%A2%E5%A4%8FMilksha%20%E6%A1%83%E5%9C%92%E5%8D%97%E5%B4%81%E5%BF%A0%E5%AD%9D%E8%A5%BF%E5%BA%97&query_place_id=ChIJr0XljVMfaDQRlLKXZSzgZgg",
+  "ftid": "0x34681f538de545af:0x866e02c6597b294",
+  "hours": [
+   "10:00-21:30",
+   "10:00-21:30",
+   "10:00-21:30",
+   "10:00-21:30",
+   "10:00-21:30",
+   "10:00-21:30",
+   "10:00-21:30"
+  ],
+  "note": "",
+  "tel": "03 352 7070"
+ },
+ {
+  "id": "d1130f178",
+  "name": "澄聚．涼品舖",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.048357,
+  "lng": 121.293871,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E6%BE%84%E8%81%9A%EF%BC%8E%E6%B6%BC%E5%93%81%E8%88%96&query_place_id=ChIJZbYGTBmhQjQRePEwEbL_EwE",
+  "ftid": "0x3442a1194c06b665:0x113ffb21130f178",
+  "hours": [
+   "11:00-00:30",
+   "11:00-00:30",
+   "11:00-00:30",
+   "11:00-00:30",
+   "11:00-00:30",
+   "11:00-00:30",
+   "11:00-00:30"
+  ],
+  "note": "",
+  "tel": "03 321 9366"
+ },
+ {
+  "id": "d679fa05a",
+  "name": "珍煮丹 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.048599,
+  "lng": 121.293363,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E7%8F%8D%E7%85%AE%E4%B8%B9%E6%A1%83%E5%9C%92%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJUS0mOHagQjQRWqCfZ5e97Mg",
+  "ftid": "0x3442a07638262d51:0xc8ecbd97679fa05a",
+  "hours": [
+   "09:00-21:00",
+   "09:00-21:00",
+   "09:00-21:00",
+   "09:00-21:00",
+   "09:00-21:00",
+   "09:00-21:00",
+   "09:00-21:00"
+  ],
+  "note": "",
+  "tel": "03 322 6836"
+ },
+ {
+  "id": "d907fa855",
+  "name": "沃金TEA 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.044312,
+  "lng": 121.29309,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E6%B2%83%E9%87%91TEA%20%E6%A1%83%E5%9C%92%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJ2yJaaRYfaDQRVah_kAQWGzI",
+  "ftid": "0x34681f16695a22db:0x321b1604907fa855",
+  "hours": [
+   "10:00-21:00",
+   "10:00-21:00",
+   "10:00-21:00",
+   "10:00-21:00",
+   "10:00-21:00",
+   "10:00-21:00",
+   "10:00-21:00"
+  ],
+  "note": "",
+  "tel": "0910 573 661"
+ },
+ {
+  "id": "d59d49640",
+  "name": "貳拎茶飲",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.044216,
+  "lng": 121.2924,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E8%B2%B3%E6%8B%8E%E8%8C%B6%E9%A3%B2&query_place_id=ChIJBxiK2lIfaDQRQJbUWYQpRH0",
+  "ftid": "0x34681f52da8a1807:0x7d44298459d49640",
+  "hours": [
+   "休息",
+   "10:30-22:30",
+   "10:30-22:30",
+   "10:30-22:30",
+   "10:30-22:30",
+   "10:30-22:30",
+   "11:00-23:30"
+  ],
+  "note": "週五時間為推估：Google 這幾天顯示的是節日特殊時間，平常時間是推估的，請確認",
+  "tel": "0958 174 918",
+  "est": [
+   5
+  ],
+  "special": {
+   "2026-12-25": "11:00-23:00"
+  }
+ },
+ {
+  "id": "d70209a55",
+  "name": "清心福全 南崁路店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.046149,
+  "lng": 121.295028,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E6%B8%85%E5%BF%83%E7%A6%8F%E5%85%A8%E5%86%B7%E9%A3%B2%E7%AB%99&query_place_id=ChIJ02qOkt0faDQRVZogcM0Phzo",
+  "ftid": "0x34681fdd928e6ad3:0x3a870fcd70209a55",
+  "hours": [
+   "10:00-20:30",
+   "10:00-20:30",
+   "10:00-20:30",
+   "10:00-20:30",
+   "10:00-20:15",
+   "10:00-20:30",
+   "10:00-20:30"
+  ],
+  "note": "",
+  "tel": "03 222 0918"
+ },
+ {
+  "id": "d9c2e21ee",
+  "name": "先喝道 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.046254,
+  "lng": 121.295216,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%85%88%E5%96%9D%E9%81%93%E6%A1%83%E5%9C%92%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJi9WjcQAfaDQR7iEunCalI9E",
+  "ftid": "0x34681f0071a3d58b:0xd123a5269c2e21ee",
+  "hours": [
+   "10:00-20:00",
+   "10:00-21:00",
+   "10:00-21:00",
+   "10:00-21:00",
+   "10:00-21:00",
+   "10:00-21:00",
+   "10:00-21:00"
+  ],
+  "note": "",
+  "tel": "03 311 6606"
+ },
+ {
+  "id": "d9589a125",
+  "name": "可不可熟成茶行 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.049183,
+  "lng": 121.293156,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%8F%AF%E4%B8%8D%E5%8F%AF%E7%86%9F%E6%88%90%E8%8C%B6%E8%A1%8C-%E8%98%86%E7%AB%B9%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJVR4Ko0-hQjQRJaGJlUU674Y",
+  "ftid": "0x3442a14fa30a1e55:0x86ef3a459589a125",
+  "hours": [
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00"
+  ],
+  "note": "",
+  "tel": "03 312 8800"
+ },
+ {
+  "id": "d3d7c4c5e",
+  "name": "曼士茶 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.046019,
+  "lng": 121.289335,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E6%9B%BC%E5%A3%AB%E8%8C%B6-%E6%A1%83%E5%9C%92%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJAU4Fc8YfaDQRXkx8PWgpO2o",
+  "ftid": "0x34681fc673054e01:0x6a3b29683d7c4c5e",
+  "hours": [
+   "休息",
+   "10:00-20:00",
+   "10:00-20:00",
+   "10:00-20:00",
+   "10:00-20:00",
+   "10:00-20:00",
+   "10:00-18:00"
+  ],
+  "note": "",
+  "tel": "03 312 0166"
+ },
+ {
+  "id": "d7340169f",
+  "name": "50嵐 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.049602,
+  "lng": 121.293045,
+  "map": "https://www.google.com/maps/search/?api=1&query=50%E5%B5%90%20%E6%A1%83%E5%9C%92%E5%8D%97%E5%B4%81%E5%BA%97%EF%BC%88%E9%BB%9E%E9%81%B8%E7%B6%B2%E7%AB%99%E5%8F%AF%E9%80%A3%E7%B5%90%E7%B7%9A%E4%B8%8A%E9%BB%9E%E9%A4%90%EF%BC%89&query_place_id=ChIJ2VFwY3agQjQRnxZAc-MVXfc",
+  "ftid": "0x3442a076637051d9:0xf75d15e37340169f",
+  "hours": [
+   "09:30-22:30",
+   "09:30-22:30",
+   "09:30-22:30",
+   "09:30-22:30",
+   "09:30-22:30",
+   "09:30-22:30",
+   "09:30-22:30"
+  ],
+  "note": "",
+  "tel": "03 212 6112"
+ },
+ {
+  "id": "dfeb1a325",
+  "name": "烏弄原生茶飲 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.049653,
+  "lng": 121.292985,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E7%83%8F%E5%BC%84%E5%8E%9F%E7%94%9F%E8%8C%B6%E9%A3%B2%EF%BC%88%E6%A1%83%E5%9C%92%E5%8D%97%E5%B4%81%E5%BA%97%EF%BC%89&query_place_id=ChIJmzPBARihQjQRJaOx_ow9FJs",
+  "ftid": "0x3442a11801c1339b:0x9b143d8cfeb1a325",
+  "hours": [
+   "10:00-23:00",
+   "10:00-23:00",
+   "10:00-23:00",
+   "10:00-23:00",
+   "10:00-23:00",
+   "10:00-24:00",
+   "10:00-24:00"
+  ],
+  "note": "",
+  "tel": "03 353 0956"
+ },
+ {
+  "id": "dc09e7f7f",
+  "name": "青山 青茶專業製作 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.049671,
+  "lng": 121.293,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E9%9D%92%E5%B1%B1-%E9%9D%92%E8%8C%B6%E5%B0%88%E6%A5%AD%E8%A3%BD%E4%BD%9C%20%E6%A1%83%E5%9C%92%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJS5fyJAChQjQRf3-ewJJhJuY",
+  "ftid": "0x3442a10024f2974b:0xe6266192c09e7f7f",
+  "hours": [
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00"
+  ],
+  "note": "",
+  "tel": "03 352 8333"
+ },
+ {
+  "id": "df63e389f",
+  "name": "得正 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.04981,
+  "lng": 121.29277,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%BE%97%E6%AD%A3%23%E6%A1%83%E5%9C%92%E5%8D%97%E5%B4%81%E8%A8%88%E5%8A%83&query_place_id=ChIJVRqxVq6hQjQRnzg-9jQ6NCg",
+  "ftid": "0x3442a1ae56b11a55:0x28343a34f63e389f",
+  "hours": [
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00"
+  ],
+  "note": "",
+  "tel": "03 353 0345"
+ },
+ {
+  "id": "da44de027",
+  "name": "COMEBUY 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.049835,
+  "lng": 121.292764,
+  "map": "https://www.google.com/maps/search/?api=1&query=COMEBUY_%E6%A1%83%E5%9C%92%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJwZ2ZKhahQjQRJ-BNpIlcTYg",
+  "ftid": "0x3442a1162a999dc1:0x884d5c89a44de027",
+  "hours": [
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00"
+  ],
+  "note": "",
+  "tel": "03 321 5599"
+ },
+ {
+  "id": "d48bb8a4b",
+  "name": "UG 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.049841,
+  "lng": 121.292832,
+  "map": "https://www.google.com/maps/search/?api=1&query=UG%E6%A1%83%E5%9C%92%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJj0HuVwChQjQRS4q7SHEvjUM",
+  "ftid": "0x3442a10057ee418f:0x438d2f7148bb8a4b",
+  "hours": [
+   "10:30-21:30",
+   "10:30-21:30",
+   "10:30-21:30",
+   "10:30-21:30",
+   "10:30-21:30",
+   "10:30-21:30",
+   "10:30-21:30"
+  ],
+  "note": "",
+  "tel": "03 353 0875"
+ },
+ {
+  "id": "d4f5e03a7",
+  "name": "清心福全 蘆竹中正店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.049938,
+  "lng": 121.292558,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E6%B8%85%E5%BF%83%E7%A6%8F%E5%85%A8%20%E8%98%86%E7%AB%B9%E4%B8%AD%E6%AD%A3%E5%BA%97&query_place_id=ChIJo_B3lIuhQjQRpwNeT0c6EdQ",
+  "ftid": "0x3442a18b9477f0a3:0xd4113a474f5e03a7",
+  "hours": [
+   "09:45-22:50",
+   "09:45-22:50",
+   "09:45-22:50",
+   "09:45-22:50",
+   "09:45-22:50",
+   "09:45-22:50",
+   "09:45-22:50"
+  ],
+  "note": "",
+  "tel": "03 322 0679"
+ },
+ {
+  "id": "db0033a07",
+  "name": "緹莫莫茶飲店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.045219,
+  "lng": 121.28883,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E7%B7%B9%E8%8E%AB%E8%8E%AB%E8%8C%B6%E9%A3%B2%E5%BA%97&query_place_id=ChIJo8tH-t4faDQRBzoDsMYX_5I",
+  "ftid": "0x34681fdefa47cba3:0x92ff17c6b0033a07",
+  "hours": [
+   "休息",
+   "10:30-21:30",
+   "10:30-21:30",
+   "10:30-21:30",
+   "10:30-21:30",
+   "10:30-21:30",
+   "10:30-21:30"
+  ],
+  "note": "",
+  "tel": "03 311 9100"
+ },
+ {
+  "id": "d6704d2a8",
+  "name": "錨起來喝 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.050079,
+  "lng": 121.292111,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E9%8C%A8%E8%B5%B7%E4%BE%86%E5%96%9D%28%E6%A1%83%E5%9C%92%E5%8D%97%E5%B4%81%E5%BA%97%29&query_place_id=ChIJ9bhzY3agQjQRqNIEZ3czFGQ",
+  "ftid": "0x3442a0766373b8f5:0x641433776704d2a8",
+  "hours": [
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00"
+  ],
+  "note": "",
+  "tel": "03 222 9457"
+ },
+ {
+  "id": "d7d0759df",
+  "name": "LAM TEA COFFEE",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.049772,
+  "lng": 121.290516,
+  "map": "https://www.google.com/maps/search/?api=1&query=LAM%20TEA%20COFFEE&query_place_id=ChIJk35uc1mhQjQR31kHfWb0UZg",
+  "ftid": "0x3442a159736e7e93:0x9851f4667d0759df",
+  "hours": [
+   "11:00-22:30",
+   "17:00-22:30",
+   "11:00-22:30",
+   "11:00-22:30",
+   "11:00-22:30",
+   "11:00-22:30",
+   "11:00-22:30"
+  ],
+  "note": "",
+  "tel": "0912 108 267"
+ },
+ {
+  "id": "dba6ef14d",
+  "name": "金茶伍手作飲品 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.050197,
+  "lng": 121.291117,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E9%87%91%E8%8C%B6%E4%BC%8D%E6%89%8B%E4%BD%9C%E9%A3%B2%E5%93%81-%E5%8D%97%E5%B4%81%E9%96%80%E5%B8%82%20WOO%20CHA%20TEA%20SHOP&query_place_id=ChIJA7v8DgehQjQRTfFuukwqEdg",
+  "ftid": "0x3442a1070efcbb03:0xd8112a4cba6ef14d",
+  "hours": [
+   "休息",
+   "10:00-20:00",
+   "10:00-20:00",
+   "10:00-20:00",
+   "10:00-20:00",
+   "10:00-20:00",
+   "10:00-20:00"
+  ],
+  "note": "",
+  "tel": "03 212 3714"
+ },
+ {
+  "id": "d21028e91",
+  "name": "CoCo都可 南崁3店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.05023,
+  "lng": 121.291044,
+  "map": "https://www.google.com/maps/search/?api=1&query=CoCo%E9%83%BD%E5%8F%AF%20%E5%8D%97%E5%B4%813%E5%BA%97%20%EF%BC%88%E5%92%96%E5%95%A1%E7%B7%9A%E4%B8%8A%E9%BB%9E%E6%9B%B4%E5%88%92%E7%AE%97%EF%BC%89&query_place_id=ChIJF3kZYXagQjQRkY4CIbS_4FQ",
+  "ftid": "0x3442a07661197917:0x54e0bfb421028e91",
+  "hours": [
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00"
+  ],
+  "note": "",
+  "tel": "03 322 5956"
+ },
+ {
+  "id": "d81e51415",
+  "name": "茶自點 南崁手搖便當店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.050265,
+  "lng": 121.290956,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E8%8C%B6%E8%87%AA%E9%BB%9E%E5%8D%97%E5%B4%81%E6%89%8B%E6%90%96%E4%BE%BF%E7%95%B6%E5%BA%97&query_place_id=ChIJgUhMMgOhQjQRFRTlgQgvzXA",
+  "ftid": "0x3442a103324c4881:0x70cd2f0881e51415",
+  "hours": [
+   "11:00-14:00, 16:30-20:00",
+   "11:00-14:00, 16:30-20:00",
+   "11:00-14:00, 16:30-20:00",
+   "11:00-14:00, 16:30-20:00",
+   "11:00-14:00, 16:30-20:00",
+   "11:00-14:00, 16:30-20:00",
+   "11:00-14:00, 16:30-20:00"
+  ],
+  "note": "",
+  "tel": "03 212 8855"
+ },
+ {
+  "id": "dfdb452a7",
+  "name": "茶聚CHAGE 南崁南上店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.047917,
+  "lng": 121.29665,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E8%8C%B6%E8%81%9ACHAGE%E5%8D%97%E5%B4%81%E5%8D%97%E4%B8%8A%E5%BA%97&query_place_id=ChIJZfVSvaChQjQRp1K0_bmKXpQ",
+  "ftid": "0x3442a1a0bd52f565:0x945e8ab9fdb452a7",
+  "hours": [
+   "休息",
+   "10:00-21:30",
+   "10:00-21:30",
+   "10:00-21:30",
+   "10:00-21:30",
+   "10:00-22:00",
+   "10:00-22:00"
+  ],
+  "note": "",
+  "tel": "03 352 8818"
+ },
+ {
+  "id": "dea866e84",
+  "name": "李記紅茶冰 南崁店",
+  "cat": "紅茶冰",
+  "items": "",
+  "lat": 25.044339,
+  "lng": 121.297032,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E6%9D%8E%E8%A8%98%E7%B4%85%E8%8C%B6%E5%86%B0%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJ7Qu2X4EfaDQRhG6G6p-YLnU",
+  "ftid": "0x34681f815fb60bed:0x752e989fea866e84",
+  "hours": [
+   "08:00-15:00",
+   "08:00-20:30",
+   "08:00-20:30",
+   "08:00-20:30",
+   "08:00-20:30",
+   "08:00-20:30",
+   "08:00-20:30"
+  ],
+  "note": "",
+  "tel": "0968 167 030"
+ },
+ {
+  "id": "ddf74ba58",
+  "name": "你好papaya木瓜牛奶 南崁店",
+  "cat": "果汁冰飲",
+  "items": "",
+  "lat": 25.0511,
+  "lng": 121.293449,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E4%BD%A0%E5%A5%BDpapaya%E6%9C%A8%E7%93%9C%E7%89%9B%E5%A5%B6%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJK8evyRShQjQRWLp034w8WBc",
+  "ftid": "0x3442a114c9afc72b:0x17583c8cdf74ba58",
+  "hours": [
+   "17:00-20:30",
+   "17:00-20:30",
+   "17:00-20:30",
+   "17:00-20:30",
+   "17:00-20:30",
+   "17:00-20:30",
+   "17:00-20:30"
+  ],
+  "note": "",
+  "tel": "0963 353 166"
+ },
+ {
+  "id": "d581b967d",
+  "name": "鮮覺茶店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.047529,
+  "lng": 121.298122,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E9%AE%AE%E8%A6%BA%E8%8C%B6%E5%BA%97&query_place_id=ChIJ-53qFXigQjQRfZYbWHlA6yQ",
+  "ftid": "0x3442a07815ea9dfb:0x24eb4079581b967d",
+  "hours": [
+   "休息",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00",
+   "10:00-22:00"
+  ],
+  "note": "",
+  "tel": "03 212 9921"
+ },
+ {
+  "id": "dfb5574cc",
+  "name": "萬波島嶼紅茶 南崁店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.051451,
+  "lng": 121.288912,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E8%90%AC%E6%B3%A2%E5%B3%B6%E5%B6%BC%E7%B4%85%E8%8C%B6%20Wanpo%20Tea%20Shop%20%E6%A1%83%E5%9C%92%E5%8D%97%E5%B4%81%E5%BA%97&query_place_id=ChIJnfsMoeyhQjQRzHRV-1V8oV8",
+  "ftid": "0x3442a1eca10cfb9d:0x5fa17c55fb5574cc",
+  "hours": [
+   "休息",
+   "09:30-20:00",
+   "09:30-20:00",
+   "09:30-20:00",
+   "09:30-20:00",
+   "09:30-20:00",
+   "09:30-20:00"
+  ],
+  "note": "週五、六時間為推估：Google 這幾天顯示的是節日特殊時間，平常時間是推估的，請確認",
+  "tel": "03 321 5886",
+  "est": [
+   5,
+   6
+  ],
+  "special": {
+   "2026-12-25": "09:30-17:00",
+   "2026-12-26": "休息"
+  }
+ },
+ {
+  "id": "db7db1c59",
+  "name": "拎茶 蘆竹店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.051093,
+  "lng": 121.288167,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E6%8B%8E%E8%8C%B6%E6%A1%83%E5%9C%92%E8%98%86%E7%AB%B9%E5%BA%97&query_place_id=ChIJJUdqiDehQjQRWRzbty98Gcw",
+  "ftid": "0x3442a137886a4725:0xcc197c2fb7db1c59",
+  "hours": [
+   "休息",
+   "11:00-20:00",
+   "11:00-20:00",
+   "11:00-17:00",
+   "11:00-20:00",
+   "11:00-20:00",
+   "11:00-20:00"
+  ],
+  "note": "週五時間為推估：Google 這幾天顯示的是節日特殊時間，平常時間是推估的，請確認",
+  "tel": "03 322 4233",
+  "est": [
+   5
+  ],
+  "special": {
+   "2026-12-25": "休息"
+  }
+ },
+ {
+  "id": "da349d46a",
+  "name": "TEA'S原味 龜山南上店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.047116,
+  "lng": 121.299273,
+  "map": "https://www.google.com/maps/search/?api=1&query=Tea%E2%80%99s%E5%8E%9F%E5%91%B3%20%E9%BE%9C%E5%B1%B1%E5%8D%97%E4%B8%8A%E5%BA%97&query_place_id=ChIJr0tDBgChQjQRatRJo0vJVTE",
+  "ftid": "0x3442a10006434baf:0x3155c94ba349d46a",
+  "hours": [
+   "休息",
+   "10:00-21:30",
+   "10:00-21:30",
+   "10:00-21:30",
+   "10:00-21:30",
+   "10:00-21:30",
+   "10:00-21:30"
+  ],
+  "note": "",
+  "tel": "03 222 7272"
+ },
+ {
+  "id": "db96ccbdd",
+  "name": "軍茶 蘆竹南福店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.040156,
+  "lng": 121.292834,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E8%BB%8D%E8%8C%B6-%E8%98%86%E7%AB%B9%E5%8D%97%E7%A6%8F%E5%BA%97&query_place_id=ChIJ1yYTvZYfaDQR3ctsuXrDm4g",
+  "ftid": "0x34681f96bd1326d7:0x889bc37ab96ccbdd",
+  "hours": [
+   "10:00-16:00",
+   "10:00-20:00",
+   "10:00-16:00",
+   "10:00-20:00",
+   "10:00-20:00",
+   "10:00-20:00",
+   "10:00-20:00"
+  ],
+  "note": "",
+  "tel": "03 212 8048"
+ },
+ {
+  "id": "d3e87623a",
+  "name": "50嵐 忠孝西店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.040622,
+  "lng": 121.289466,
+  "map": "https://www.google.com/maps/search/?api=1&query=50%E5%B5%90%20%E5%8D%97%E5%B4%81%E5%BF%A0%E5%AD%9D%E8%A5%BF%E5%BA%97&query_place_id=ChIJv3zqXtwfaDQROmKHPoFxZoQ",
+  "ftid": "0x34681fdc5eea7cbf:0x846671813e87623a",
+  "hours": [
+   "10:00-22:30",
+   "10:00-22:30",
+   "10:00-22:30",
+   "10:00-22:30",
+   "10:00-22:30",
+   "10:00-22:30",
+   "10:00-22:30"
+  ],
+  "note": "",
+  "tel": "03 352 0882"
+ },
+ {
+  "id": "d0dcf1180",
+  "name": "甲涼涼綠豆沙",
+  "cat": "果汁冰飲",
+  "items": "",
+  "lat": 25.039699,
+  "lng": 121.292948,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E7%94%B2%E6%B6%BC%E6%B6%BC%E7%B6%A0%E8%B1%86%E6%B2%99%EF%BC%88%E7%B4%85%E8%B1%86%E6%B9%AF%E7%87%92%E4%BB%99%E8%8D%89%EF%BC%89&query_place_id=ChIJSVkzsxEfaDQRgBHPDe9S7Q0",
+  "ftid": "0x34681f11b3335949:0xded52ef0dcf1180",
+  "hours": [
+   "15:00-21:30",
+   "15:00-21:30",
+   "17:00-21:30",
+   "15:00-21:30",
+   "15:00-20:00",
+   "15:00-21:30",
+   "15:00-21:30"
+  ],
+  "note": "",
+  "tel": "0916 747 913"
+ },
+ {
+  "id": "d3b6edd23",
+  "name": "鮮Q茶飲 南崁總店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.039878,
+  "lng": 121.289355,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E9%AE%AEQ%E8%8C%B6%E9%A3%B2%E5%8D%97%E5%B4%81%E7%B8%BD%E5%BA%97&query_place_id=ChIJ-YVV8NwfaDQRI91uOx7UDwk",
+  "ftid": "0x34681fdcf05585f9:0x90fd41e3b6edd23",
+  "hours": [
+   "10:00-23:30",
+   "10:00-23:30",
+   "10:00-23:30",
+   "10:00-23:30",
+   "10:00-23:30",
+   "10:00-23:30",
+   "10:00-23:30"
+  ],
+  "note": "",
+  "tel": "03 222 3658"
+ },
+ {
+  "id": "dd3a85b10",
+  "name": "CoCo都可 南崁2店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.039795,
+  "lng": 121.289247,
+  "map": "https://www.google.com/maps/search/?api=1&query=CoCo%E9%83%BD%E5%8F%AF%20%E5%8D%97%E5%B4%812%E5%BA%97&query_place_id=ChIJd0o28NwfaDQREFuo02x5CkY",
+  "ftid": "0x34681fdcf0364a77:0x460a796cd3a85b10",
+  "hours": [
+   "10:30-22:00",
+   "10:30-22:00",
+   "10:30-22:00",
+   "10:30-22:00",
+   "10:30-22:00",
+   "10:30-22:00",
+   "10:30-22:00"
+  ],
+  "note": "",
+  "tel": "03 222 2280"
+ },
+ {
+  "id": "d6bae20a4",
+  "name": "茶湯會 台茂店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.053301,
+  "lng": 121.288132,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E8%8C%B6%E6%B9%AF%E6%9C%83%20%E6%A1%83%E5%9C%92%E5%8F%B0%E8%8C%82%E5%BA%97&query_place_id=ChIJNTC2UkuhQjQRpCCua-b3Ic4",
+  "ftid": "0x3442a14b52b63035:0xce21f7e66bae20a4",
+  "hours": [
+   "10:30-22:00",
+   "11:00-22:00",
+   "11:00-22:00",
+   "11:00-22:00",
+   "11:00-22:00",
+   "11:00-22:00",
+   "10:30-22:00"
+  ],
+  "note": "",
+  "tel": "03 311 8607"
+ },
+ {
+  "id": "de6a9d695",
+  "name": "清心福全 蘆竹奉化店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.04004,
+  "lng": 121.287394,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E6%B8%85%E5%BF%83%E7%A6%8F%E5%85%A8%E8%98%86%E7%AB%B9%E5%A5%89%E5%8C%96%E5%BA%97-%E7%8F%8D%E7%8F%A0%E5%A5%B6%E8%8C%B6%E6%89%8B%E6%90%96%E9%A3%B2%E6%96%99%E5%B0%88%E8%B3%A3%E5%BA%97&query_place_id=ChIJBf5xXicfaDQRldap5gjYawY",
+  "ftid": "0x34681f275e71fe05:0x66bd808e6a9d695",
+  "hours": [
+   "10:00-21:20",
+   "10:00-21:20",
+   "10:00-21:20",
+   "10:00-21:20",
+   "10:00-21:20",
+   "10:00-21:20",
+   "10:00-21:20"
+  ],
+  "note": "",
+  "tel": "03 322 3456"
+ },
+ {
+  "id": "d12dcbd58",
+  "name": "杰興茶行",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.041875,
+  "lng": 121.299699,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E6%9D%B0%E8%88%88%E8%8C%B6%E8%A1%8C&query_place_id=ChIJV5PcGNcfaDQRWL3cEtww-uQ",
+  "ftid": "0x34681fd718dc9357:0xe4fa30dc12dcbd58",
+  "hours": [
+   "09:00-17:00",
+   "10:00-18:30",
+   "10:00-18:30",
+   "10:00-18:30",
+   "10:00-18:30",
+   "10:00-18:30",
+   "休息"
+  ],
+  "note": "",
+  "tel": "03 321 1839"
+ },
+ {
+  "id": "d54a3d4ab",
+  "name": "天仁茗茶 台茂店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.05366,
+  "lng": 121.288564,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%A4%A9%E4%BB%81%E8%8C%97%E8%8C%B6%20%E5%8F%B0%E8%8C%82%E8%B3%BC%E7%89%A9%E4%B8%AD%E5%BF%83%E5%BA%97&query_place_id=ChIJS8tIiHSgQjQRq9SjVIvzsmM",
+  "ftid": "0x3442a0748848cb4b:0x63b2f38b54a3d4ab",
+  "hours": [
+   "11:00-22:00",
+   "11:00-22:00",
+   "11:00-22:00",
+   "11:00-22:00",
+   "11:00-22:00",
+   "11:00-22:30",
+   "11:00-22:30"
+  ],
+  "note": "",
+  "tel": "03 212 0217"
+ },
+ {
+  "id": "dd7a4cd75",
+  "name": "TEA'S原味 蘆竹奉化店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.040754,
+  "lng": 121.286124,
+  "map": "https://www.google.com/maps/search/?api=1&query=TEA%27S%E5%8E%9F%E5%91%B3-%E8%98%86%E7%AB%B9%E5%A5%89%E5%8C%96%E5%BA%97&query_place_id=ChIJiSyte90faDQRdc2k15tWZzg",
+  "ftid": "0x34681fdd7bad2c89:0x3867569bd7a4cd75",
+  "hours": [
+   "10:30-01:00",
+   "10:30-01:00",
+   "10:30-01:00",
+   "10:30-01:00",
+   "10:30-01:00",
+   "10:30-01:00",
+   "10:30-01:00"
+  ],
+  "note": "",
+  "tel": "03 222 2892"
+ },
+ {
+  "id": "d2bf795a7",
+  "name": "吳家紅茶冰 蘆竹奉化店",
+  "cat": "紅茶冰",
+  "items": "",
+  "lat": 25.038744,
+  "lng": 121.289719,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%90%B3%E5%AE%B6%E7%B4%85%E8%8C%B6%E5%86%B0-%E8%98%86%E7%AB%B9%E5%A5%89%E5%8C%96%E5%BA%97&query_place_id=ChIJw1NJ4VIfaDQRp5X3K1P0vpU",
+  "ftid": "0x34681f52e14953c3:0x95bef4532bf795a7",
+  "hours": [
+   "11:30-20:45",
+   "11:30-20:45",
+   "11:30-20:45",
+   "11:30-20:45",
+   "11:30-20:45",
+   "11:30-20:45",
+   "11:30-20:45"
+  ],
+  "note": "",
+  "tel": "03 311 0784"
+ },
+ {
+  "id": "d469ab025",
+  "name": "丘森茶室 南崁旗艦店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.054512,
+  "lng": 121.296726,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E4%B8%98%E6%A3%AE%E8%8C%B6%E5%AE%A4%E5%8D%97%E5%B4%81%E6%97%97%E8%89%A6%E5%BA%97&query_place_id=ChIJ788bBbyhQjQRJbCaRpGfdlM",
+  "ftid": "0x3442a1bc051bcfef:0x53769f91469ab025",
+  "hours": [
+   "休息",
+   "10:00-20:00",
+   "10:00-20:00",
+   "10:00-20:00",
+   "10:00-20:00",
+   "10:00-20:00",
+   "10:00-20:00"
+  ],
+  "note": "",
+  "tel": "03 263 6596"
+ },
+ {
+  "id": "d7a10adf9",
+  "name": "上宇林 蘆竹中山店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.052869,
+  "lng": 121.300134,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E4%B8%8A%E5%AE%87%E6%9E%97%20%E8%98%86%E7%AB%B9%E4%B8%AD%E5%B1%B1%E5%BA%97&query_place_id=ChIJ9Vry7ouhQjQR-a0QeghKipE",
+  "ftid": "0x3442a18beef25af5:0x918a4a087a10adf9",
+  "hours": [
+   "10:00-21:50",
+   "09:30-21:50",
+   "09:30-21:50",
+   "09:30-21:50",
+   "09:30-21:50",
+   "09:30-21:50",
+   "10:00-21:50"
+  ],
+  "note": "",
+  "tel": "03 212 0109"
+ },
+ {
+  "id": "d4981dd94",
+  "name": "清心福全 蘆竹中山店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.05351,
+  "lng": 121.299699,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E6%B8%85%E5%BF%83%E7%A6%8F%E5%85%A8%E8%98%86%E7%AB%B9%E4%B8%AD%E5%B1%B1%E5%BA%97-%E7%8F%8D%E7%8F%A0%E5%A5%B6%E8%8C%B6%E6%89%8B%E6%90%96%E9%A3%B2%E6%96%99%E5%B0%88%E8%B3%A3%E5%BA%97&query_place_id=ChIJ0YxHv1ehQjQRlN2BSajKM-k",
+  "ftid": "0x3442a157bf478cd1:0xe933caa84981dd94",
+  "hours": [
+   "10:00-21:15",
+   "10:00-21:15",
+   "10:00-21:15",
+   "10:00-21:15",
+   "10:00-21:15",
+   "10:00-21:15",
+   "10:00-21:15"
+  ],
+  "note": "",
+  "tel": "03 321 3311"
+ },
+ {
+  "id": "d6ef3e4de",
+  "name": "CoCo都可 南崁中山店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.055839,
+  "lng": 121.29811,
+  "map": "https://www.google.com/maps/search/?api=1&query=CoCo%E9%83%BD%E5%8F%AF%20%E5%8D%97%E5%B4%81%E4%B8%AD%E5%B1%B1%E5%BA%97&query_place_id=ChIJNz0zv3qgQjQR3uTzbv5rU6I",
+  "ftid": "0x3442a07abf333d37:0xa2536bfe6ef3e4de",
+  "hours": [
+   "10:00-21:15",
+   "10:00-21:15",
+   "10:00-21:15",
+   "10:00-21:15",
+   "10:00-21:15",
+   "10:00-21:45",
+   "10:00-21:45"
+  ],
+  "note": "",
+  "tel": "03 212 1202"
+ },
+ {
+  "id": "d6f3206e4",
+  "name": "好了啦紅茶冰 蘆竹中正北店",
+  "cat": "紅茶冰",
+  "items": "",
+  "lat": 25.044856,
+  "lng": 121.277651,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%A5%BD%E4%BA%86%E5%95%A6%E7%B4%85%E8%8C%B6%E5%86%B0%EF%BC%88%E8%98%86%E7%AB%B9%E4%B8%AD%E6%AD%A3%E5%8C%97%E5%BA%97%EF%BC%89&query_place_id=ChIJYbeJZeQfaDQR5AYyb3y47-s",
+  "ftid": "0x34681fe46589b761:0xebefb87c6f3206e4",
+  "hours": [
+   "休息",
+   "09:30-16:30",
+   "09:30-16:30",
+   "09:30-16:30",
+   "09:30-16:30",
+   "09:30-16:30",
+   "休息"
+  ],
+  "note": "",
+  "tel": "0980 055 531"
+ },
+ {
+  "id": "d08c68a28",
+  "name": "CoCo都可 龜山民生北店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.03526,
+  "lng": 121.302321,
+  "map": "https://www.google.com/maps/search/?api=1&query=CoCo%E9%83%BD%E5%8F%AF%20%E9%BE%9C%E5%B1%B1%E6%B0%91%E7%94%9F%E5%8C%97%E5%BA%97&query_place_id=ChIJaY_cMgAfaDQRKIrGCAsEnGI",
+  "ftid": "0x34681f0032dc8f69:0x629c040b08c68a28",
+  "hours": [
+   "10:00-20:30",
+   "08:30-20:30",
+   "08:30-20:30",
+   "08:30-20:30",
+   "08:30-20:30",
+   "08:30-20:30",
+   "08:30-20:30"
+  ],
+  "note": "",
+  "tel": "03 357 0256"
+ },
+ {
+  "id": "dcfdd0d77",
+  "name": "好味道茶飲",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.033071,
+  "lng": 121.303504,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E5%A5%BD%E5%91%B3%E9%81%93%E8%8C%B6%E9%A3%B2&query_place_id=ChIJnzYZ6M0faDQRdw3dz3N0FZo",
+  "ftid": "0x34681fcde819369f:0x9a157473cfdd0d77",
+  "hours": [
+   "06:00-18:00",
+   "06:00-18:00",
+   "06:00-18:00",
+   "06:00-18:00",
+   "06:00-18:00",
+   "06:00-18:00",
+   "06:00-18:00"
+  ],
+  "note": "",
+  "tel": "0982 098 566"
+ },
+ {
+  "id": "db62eb66d",
+  "name": "CoCo都可 南崁公埔店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.06564,
+  "lng": 121.286713,
+  "map": "https://www.google.com/maps/search/?api=1&query=CoCo%E9%83%BD%E5%8F%AF%20%E5%8D%97%E5%B4%81%E5%85%AC%E5%9F%94%E5%BA%97&query_place_id=ChIJTdAkQ2ugQjQRbbYutrqi-gg",
+  "ftid": "0x3442a06b4324d04d:0x8faa2bab62eb66d",
+  "hours": [
+   "10:30-21:15",
+   "10:00-21:15",
+   "10:00-21:15",
+   "10:00-21:45",
+   "10:00-21:45",
+   "10:00-21:45",
+   "10:00-21:45"
+  ],
+  "note": "",
+  "tel": "03 212 1268"
+ },
+ {
+  "id": "de0215df1",
+  "name": "imami愛媽咪飲料店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.05961,
+  "lng": 121.273727,
+  "map": "https://www.google.com/maps/search/?api=1&query=imami%E6%84%9B%E5%AA%BD%E5%92%AA%E9%A3%B2%E6%96%99%E5%BA%97&query_place_id=ChIJg1ccJKahQjQR8V0h4HcGs5U",
+  "ftid": "0x3442a1a6241c5783:0x95b30677e0215df1",
+  "hours": [
+   "10:30-22:00",
+   "10:30-22:00",
+   "10:30-22:00",
+   "10:30-22:00",
+   "10:30-22:00",
+   "10:30-22:00",
+   "10:30-22:00"
+  ],
+  "note": "",
+  "tel": "03 222 0333"
+ },
+ {
+  "id": "dc0968471",
+  "name": "春水堂 台茂店",
+  "cat": "手搖飲",
+  "items": "",
+  "lat": 25.053325,
+  "lng": 121.288176,
+  "map": "https://www.google.com/maps/search/?api=1&query=%E6%98%A5%E6%B0%B4%E5%A0%82%20%E5%8F%B0%E8%8C%82%E5%BA%97&query_place_id=ChIJ9_lvL-ofaDQRcYSWwEyZ9dM",
+  "ftid": "0x34681fea2f6ff9f7:0xd3f5994cc0968471",
+  "hours": [
+   "11:00-22:00",
+   "11:00-22:00",
+   "11:00-22:00",
+   "11:00-22:00",
+   "11:00-22:00",
+   "11:00-22:30",
+   "11:00-22:30"
+  ],
+  "note": "",
+  "tel": "03 212 9186"
  }
 ]
