@@ -67,6 +67,13 @@ button.cat{color:var(--accent);padding-left:12px}
 .dlg input.bad{border-color:var(--danger)}
 .dlg label.check{display:flex;align-items:center;gap:9px;color:var(--ink);min-height:42px;margin:4px 0 0}
 .dlg label.check input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--accent)}
+.bkwarn{width:100%;margin-top:8px;border:1px solid var(--warn);background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:9px 12px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;min-height:42px;text-align:left}
+.steps{margin:6px 0 0;padding-left:22px;font-size:14.5px;line-height:1.65}
+.steps li{margin-bottom:6px}
+.steps b{color:var(--accent)}
+.dlg a{color:var(--accent)}
+.stack{display:grid;gap:8px;margin-top:14px}
+#bkStatus{font-size:15px;line-height:1.6;margin:6px 0 0}
 .trash{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
 .trash div{flex:1;min-width:0}
 .card.soon{filter:grayscale(1);opacity:.6}
@@ -135,6 +142,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
     <input type="datetime-local" id="timeInput" aria-label="設定時間">
     <button class="btn hidden" id="timeReset">重置時間</button>
   </div>
+  <button class="bkwarn hidden" id="bkWarn"><svg class="i"><use href="#i-alert"/></svg>自動備份停住了，點這裡處理</button>
 </header>
 
 <main id="pageOpen"></main>
@@ -154,13 +162,14 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
   <div class="hint" id="locHint">點店名可以修改。點星星設定喜愛程度，點一次加一顆，三顆後歸零。有星星的店開門前一小時，會先用灰色出現在「能吃的店」。公里數是開車路程，會把你的大概位置傳給 OpenStreetMap 路線服務計算；查不到時顯示「直線」距離。</div>
   <div id="distList"></div>
   <div class="bar" style="margin-top:24px">
+    <button class="btn" id="bkBtn">自動備份</button>
     <button class="btn" id="copyTodoBtn">複製待補資料的網址</button>
     <button class="btn" id="trashBtn">已刪除的店</button>
     <button class="btn" id="exportBtn">匯出備份</button>
     <button class="btn" id="importBtn">匯入備份</button>
     <button class="btn danger" id="resetBtn">還原預設資料</button>
   </div>
-  <div class="hint">修改的內容存在這支手機的瀏覽器裡。換手機或清除瀏覽資料前，先按「匯出備份」。</div>
+  <div class="hint">修改的內容存在這支手機的瀏覽器裡。開啟「自動備份」後，每次修改都會存一份到你的私人 GitHub。</div>
 </main>
 
 <nav>
@@ -214,6 +223,33 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
   <div class="dlg"><h2>已刪除的店</h2><div id="trashList"></div></div>
 </dialog>
 
+<dialog id="bkDlg">
+  <div class="dlgtop"><button type="button" class="btn grow" data-close>關閉</button></div>
+  <div class="dlg">
+    <h2>自動備份</h2>
+    <p id="bkStatus" role="status"></p>
+    <form id="bkSetup">
+      <ol class="steps">
+        <li><a href="https://github.com/settings/personal-access-tokens/new?name=eat-now&amp;description=eat-now+backup&amp;target_name=steven010625-beep&amp;expires_in=365&amp;contents=write" target="_blank" rel="noopener">開啟 GitHub 金鑰頁面</a>（名稱、期限、權限已經先填好）</li>
+        <li>Repository access 選 <b>Only select repositories</b>，只勾 <b>eat-now-backup</b></li>
+        <li>確認 Permissions 裡的 Contents 是 <b>Read and write</b></li>
+        <li>按 <b>Generate token</b>，複製 github_pat_ 開頭的金鑰，貼到下面</li>
+      </ol>
+      <label for="bkToken">金鑰（只存在這支手機，不要傳給別人）</label>
+      <input id="bkToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_...">
+      <div class="stack"><button class="btn primary">開啟自動備份</button></div>
+    </form>
+    <div class="stack hidden" id="bkChoose">
+      <button class="btn primary" id="bkPull">把 GitHub 的備份還原到這支手機</button>
+      <button class="btn" id="bkPush">用這支手機的資料更新備份</button>
+    </div>
+    <div class="stack hidden" id="bkOn">
+      <button class="btn" id="bkNow">立即備份</button>
+      <button class="btn danger" id="bkOff">關閉自動備份</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="askDlg"><div class="dlg">
   <h2 id="askTitle"></h2><p id="askText"></p>
   <div class="bar">
@@ -239,7 +275,7 @@ let mode='now', page='open', myPos=null, editingId=null, sortMode='dist', timeTo
 
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-function save(){lsSet(KEY,state)}
+function save(){lsSet(KEY,state);bkSchedule()}
 
 // "11:00-14:00, 17:00-01:30" -> [[660,840],[1020,1530]]
 function parseHours(t){
@@ -594,6 +630,109 @@ $('trashList').onclick=e=>{
   state.stores.push(s);merge(defs);save();render();renderTrash();updateRoad();
 };
 
+// ---- 自動備份到私人 repo
+// bk={token,sha,last,at}：sha 是上次備份檔的版本，last 是上次上傳的內容（用來判斷有沒有改過）
+const BKKEY='eatnow-backup', BKURL='https://api.github.com/repos/steven010625-beep/eat-now-backup/contents/backup.json';
+let bk=lsGet(BKKEY), bkState='', bkMsg='', bkTimer=null, bkBusy=false, bkRemote=null;
+const validBackup=s=>Array.isArray(s?.stores)&&s.stores.every(x=>x.id&&x.name&&Array.isArray(x.hours)&&x.hours.length===7);
+const b64=t=>{let s='';for(const c of new TextEncoder().encode(t))s+=String.fromCharCode(c);return btoa(s)};
+const unb64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const bkText=()=>JSON.stringify(state,null,1);
+const bkDirty=()=>!!bk&&bk.last!==bkText();
+const BKERR={
+  401:'金鑰無效或已經過期，請重新產生一把再貼上。',
+  403:'金鑰沒有寫入權限，請確認 Contents 是 Read and write。',
+  404:'金鑰看不到備份的 repo，請確認有勾選 eat-now-backup。',
+};
+async function bkApi(token,opt={}){
+  const res=await fetch(BKURL,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
+  return {status:res.status,ok:res.ok,limited:res.headers.get('x-ratelimit-remaining')==='0'||res.headers.has('retry-after'),data:await res.json().catch(()=>({}))};
+}
+function bkSet(st,msg=''){bkState=st;bkMsg=msg;bkRender()}
+function bkRender(){
+  const choose=bkState==='choose', stop=bkState==='stop';
+  $('bkWarn').classList.toggle('hidden',!(bk&&(choose||stop)));
+  $('bkBtn').textContent=bk?(choose||stop?'自動備份：停住了':'自動備份：已開啟'):'自動備份：未開啟';
+  $('bkSetup').classList.toggle('hidden',choose||(!!bk&&!stop));
+  $('bkChoose').classList.toggle('hidden',!choose);
+  $('bkOn').classList.toggle('hidden',!bk||choose);
+  const at=bk?.at?`上次備份：${new Date(bk.at).toLocaleString('zh-TW',{dateStyle:'short',timeStyle:'short'})}。`:'';
+  $('bkStatus').textContent=bkMsg||(bk?`${at}${bkDirty()?'有修改還沒上傳。':'目前都已備份。'}`:'開啟後，每次修改都會自動存到你的私人 GitHub，只有登入你帳號的人看得到。');
+}
+function bkSchedule(){
+  if(!bk||bkState==='choose'||bkState==='stop'){return}
+  clearTimeout(bkTimer);
+  if(bkDirty())bkTimer=setTimeout(bkUpload,3000);
+}
+function bkDone(text,sha){bk={...bk,sha,last:text,at:Date.now()};lsSet(BKKEY,bk);bkSet('')}
+async function bkUpload(){
+  clearTimeout(bkTimer);
+  if(!bk||bkBusy||!bkDirty())return;
+  bkBusy=true;
+  const cur=bk.token, text=bkText(), body=JSON.stringify({message:`手機備份 ${new Date().toLocaleString('zh-TW')}`,content:b64(text),...(bk.sha?{sha:bk.sha}:{})});
+  bkSet('busy','正在備份…');
+  try{
+    const r=await bkApi(cur,{method:'PUT',body,keepalive:body.length<60000});
+    if(bk?.token!==cur){} // 上傳途中被關閉或換了金鑰
+    else if(r.ok)bkDone(text,r.data.content.sha);
+    else if(r.status===409||r.status===422){
+      // GitHub 上的版本跟手機記得的不同：內容一樣就接上，不一樣就讓使用者選
+      const g=await bkApi(cur);
+      if(!g.ok)bkSet('stop',BKERR[g.status]||`GitHub 回應錯誤（${g.status}）。`);
+      else if(unb64(g.data.content)===text)bkDone(text,g.data.sha);
+      else bkConflict(g.data);
+    }
+    else if(!r.limited&&BKERR[r.status])bkSet('stop',BKERR[r.status]);
+    else bkSet('','GitHub 暫時沒有回應，下次修改或打開網頁時會再試。');
+  }catch(e){bkSet('','現在連不上 GitHub，下次修改或打開網頁時會再試。')}
+  bkBusy=false;
+  if(bkState===''&&!bkMsg)bkSchedule();
+}
+function bkConflict(data){
+  let s=null;try{s=JSON.parse(unb64(data.content))}catch(e){}
+  bkRemote={sha:data.sha,state:validBackup(s)?s:null,text:unb64(data.content)};
+  // 不留版本號：還沒選就關掉網頁的話，下次會再問一次，不會直接蓋掉備份
+  bk={...bk,sha:null,last:null};lsSet(BKKEY,bk);
+  $('bkPull').classList.toggle('hidden',!bkRemote.state);
+  const n=x=>`${x.stores.length} 家店、${x.stores.filter(y=>y.items).length} 家有填品項`;
+  bkSet('choose',`GitHub 上的備份跟這支手機不一樣，請選要留哪一份。GitHub：${bkRemote.state?n(bkRemote.state):'檔案讀不懂'}。這支手機：${n(state)}。`);
+}
+$('bkSetup').onsubmit=async e=>{
+  e.preventDefault();
+  const token=$('bkToken').value.trim();
+  if(!token){bkSet(bkState,'請先貼上金鑰。');return}
+  if(bkBusy)return;
+  bkBusy=true;$('bkStatus').textContent='正在連接 GitHub…';
+  const old=bk;
+  try{
+    // 先看 repo 本身看不看得到，才能分辨「金鑰不對」和「還沒有備份檔」
+    const repo=await fetch(BKURL.replace('/contents/backup.json',''),{cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
+    const g=repo.ok?await bkApi(token):{status:repo.status};
+    if(!repo.ok||(!g.ok&&g.status!==404)){bkMsg=BKERR[g.status]||`GitHub 回應錯誤（${g.status}）。`;bkRender();bkBusy=false;return}
+    $('bkToken').value='';
+    bk={token,sha:g.ok?g.data.sha:null,last:null,at:old?.at||null};lsSet(BKKEY,bk);
+    if(!g.ok){bkState='';bkMsg='';bkBusy=false;await bkUpload();return}
+    if(unb64(g.data.content)===bkText()||(old&&old.sha===g.data.sha)){
+      bk.last=unb64(g.data.content);lsSet(BKKEY,bk);bkSet('');bkBusy=false;await bkUpload();return;
+    }
+    bkConflict(g.data);
+  }catch(err){bkMsg='連不上 GitHub，請確認網路後再試。';bkRender()}
+  bkBusy=false;
+};
+$('bkPull').onclick=()=>ask('還原到這支手機？','這支手機現在的品項、星星和分類會換成 GitHub 備份的內容。','確定還原',()=>{
+  const x=bkRemote;state=normalize(structuredClone(x.state));bkDone(x.text,x.sha);
+  merge(defs);save();render();updateRoad();bkRender();
+});
+$('bkPush').onclick=()=>ask('用手機資料更新備份？','GitHub 的備份會換成這支手機的內容。舊的版本仍留在 GitHub 紀錄裡。','確定更新',()=>{
+  bk={...bk,sha:bkRemote.sha,last:null};lsSet(BKKEY,bk);bkSet('');bkUpload();
+});
+$('bkNow').onclick=()=>{if(bkState==='stop')bkSet('');if(bkDirty())bkUpload();else bkSet('','已經是最新的，不用再備份。')};
+$('bkOff').onclick=()=>ask('關閉自動備份？','這支手機會刪掉金鑰，之後的修改不再上傳。GitHub 上的備份會留著。','確定關閉',()=>{
+  clearTimeout(bkTimer);bk=null;localStorage.removeItem(BKKEY);bkSet('');
+});
+$('bkBtn').onclick=$('bkWarn').onclick=()=>{if(bkState==='')bkMsg='';bkRender();$('bkDlg').showModal()};
+window.addEventListener('online',()=>bkSchedule());
+
 // ---- 備份
 document.getElementById('exportBtn').onclick=()=>{
   const blob=new Blob([JSON.stringify(state,null,1)],{type:'application/json'});
@@ -605,7 +744,7 @@ document.getElementById('importFile').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   e.target.value='';
   let s;
-  try{s=JSON.parse(await f.text());if(!Array.isArray(s.stores)||!s.stores.every(x=>x.id&&x.name&&Array.isArray(x.hours)&&x.hours.length===7))throw 0}
+  try{s=JSON.parse(await f.text());if(!validBackup(s))throw 0}
   catch(err){alert('這不是「現在吃什麼」的備份檔，沒有匯入。');return}
   ask('匯入這份備份？',`手機裡現在的 ${state.stores.length} 家店會換成備份檔裡的 ${s.stores.length} 家，你現在的品項、星星和分類都會被蓋掉。`,'確定匯入',()=>{
     state=normalize(s);merge(defs);save();render();updateRoad();
@@ -667,10 +806,10 @@ function merge(defs){
   try{defs=await fetchDefault()}catch(e){}
   if(saved&&saved.stores){state=normalize(saved);merge(defs)}
   else state=normalize({stores:structuredClone(defs)});
-  save();render();
+  save();render();bkRender();
   locate(false);updateRoad();
   setInterval(()=>{if(mode==='now'||!timeTouched){if(!timeTouched&&document.activeElement!==$('timeInput'))setInputNow();render()}},30000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){render()}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(bkState==='')bkUpload()}else{render();bkSchedule()}});
 })();
 </script>
 </body>
