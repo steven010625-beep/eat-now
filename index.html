@@ -34,7 +34,7 @@ button{font-family:inherit;cursor:pointer}
 .i.s{width:14px;height:14px}
 header{background:var(--bg);margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
 h1{font-size:19px;margin:0 0 9px;display:flex;align-items:center;gap:8px}
-h1 .logo{width:30px;height:30px;border-radius:7px;flex:none}
+h1 .i{width:24px;height:24px;color:var(--accent)}
 h1 .clock{font:500 14px var(--num);color:var(--accent);margin-left:auto}
 .seg{display:flex;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:3px;gap:3px}
 .seg button{flex:1;border:0;background:transparent;padding:9px 6px;border-radius:5px;font-size:15px;color:var(--sub)}
@@ -215,7 +215,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200l-5.600 3.100L7.600 14 3 9.600l6.300-.8Z"/></symbol>
 </svg>
 <header>
-  <h1><img class="logo" src="icons/icon-192.png" alt="" width="30" height="30">現在吃什麼 <button class="posage" id="posAge"></button><span class="clock" id="clock"></span></h1>
+  <h1><svg class="i"><use href="#i-bowl"/></svg>現在吃什麼 <button class="posage" id="posAge"></button><span class="clock" id="clock"></span></h1>
   <div class="toolrow">
     <div class="seg" id="modeSeg" role="group" aria-label="時間">
       <button data-mode="now" class="on">現在</button>
@@ -361,7 +361,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
 
 <script>
 // 網頁版本：每次改版都要加大，開著舊版的裝置才會自動更新
-const VER=2026122601;
+const VER=2026122602;
 const KEY='eatnow-v1', POSKEY='eatnow-pos', SORTKEY='eatnow-sort2';
 const DAYS=['日','一','二','三','四','五','六'];
 const CAT_ORDER=['早餐','飯類便當','麵食','小吃','異國料理','速食','火鍋麻辣','健康餐','甜點','宵夜','手搖飲','紅茶冰','果汁冰飲','待補資料'];
