@@ -696,8 +696,18 @@ function openEdit(id){
   setCups(drinksOf(s));showTaste();
   document.getElementById('fHours').innerHTML=[1,2,3,4,5,6,0].map(i=>`<span>週${DAYS[i]}</span><input data-day="${i}" aria-label="週${DAYS[i]}營業時間" value="${esc(s.hours[i])}"><div class="err hidden" data-err="${i}"></div>`).join('');
   $('fOk').checked=false;$('fOkRow').classList.toggle('hidden',!s.est?.length);
-  dlg.showModal();dlg.scrollTop=0;
+  dlg.showModal();dlg.scrollTop=0;editBefore=editValues();
 }
+// 點修改頁外面的空白處就關閉；有改過還沒存的話先問
+let editBefore='', downOutside=false;
+const editValues=()=>JSON.stringify([...$('editForm').querySelectorAll('input,select,textarea')].map(x=>x.type==='checkbox'?x.checked:x.value));
+const isOutside=e=>{const b=dlg.getBoundingClientRect();return e.target===dlg&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)};
+dlg.addEventListener('pointerdown',e=>{downOutside=isOutside(e)});
+dlg.addEventListener('click',e=>{
+  if(!downOutside||!isOutside(e))return;
+  if(editValues()===editBefore)dlg.close();
+  else ask('不儲存就關閉？','你剛才改的內容還沒有儲存。','不儲存，關閉',()=>dlg.close());
+});
 $('delBtn').onclick=()=>{
   const s=state.stores.find(x=>x.id===editingId);if(!s)return;
   ask('確定刪除這家店？',`「${s.name}」會從清單移除。之後可以到全部店家最下面的「已刪除的店」復原。`,'確定刪除',()=>{
