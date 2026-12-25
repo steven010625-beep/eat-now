@@ -180,8 +180,8 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
     <h2>修改店家</h2>
     <label for="fName">店名</label><input id="fName" required>
     <div class="two">
-      <div><label for="fCat">分類</label><select id="fCat"></select><input id="fCatNew" class="custom hidden" placeholder="新分類名稱" aria-label="新分類名稱"></div>
-      <div><label for="fCat2">第二分類（上一層）</label><select id="fCat2"></select><input id="fCat2New" class="custom hidden" placeholder="例如：主食" aria-label="新的第二分類名稱"></div>
+      <div><label for="fCat2">第一分類</label><select id="fCat2"></select><input id="fCat2New" class="custom hidden" placeholder="例如：主食" aria-label="新的第一分類名稱"></div>
+      <div><label for="fCat">第二分類</label><select id="fCat"></select><input id="fCatNew" class="custom hidden" placeholder="例如：麵食" aria-label="新的第二分類名稱"></div>
     </div>
     <label for="fItems">我要吃的品項</label><textarea id="fItems" placeholder="例如：乾麵加蛋、餛飩湯"></textarea>
     <label for="fTel">電話</label><input id="fTel" type="tel" placeholder="例如：03 312 3456">
@@ -205,7 +205,8 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
 const KEY='eatnow-v1', POSKEY='eatnow-pos', SORTKEY='eatnow-sort';
 const DAYS=['日','一','二','三','四','五','六'];
 const CAT_ORDER=['早餐','飯類便當','麵食','小吃','異國料理','速食','火鍋麻辣','健康餐','甜點','宵夜','待補資料'];
-// 第二分類（上一層）：沒有另外指定時，依分類帶出預設值
+// 第一分類＝上一層（主食），資料欄位是 cat2；第二分類＝下一層（麵食），欄位是 cat。
+// cat2 沒有另外指定時，依 cat 帶出預設值
 const GROUP_ORDER=['早餐','主食','點心','宵夜','待補資料','未分類'];
 const GROUP_OF={'早餐':'早餐','飯類便當':'主食','麵食':'主食','異國料理':'主食','速食':'主食','火鍋麻辣':'主食','健康餐':'主食','小吃':'點心','甜點':'點心','宵夜':'宵夜','待補資料':'待補資料'};
 const SORTS=['dist','cat','love'];
@@ -264,7 +265,7 @@ function byDist(a,b){return (distKm(a)??1e9)-(distKm(b)??1e9)||a.name.localeComp
 function mapUrl(s){return s.map||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name)}`}
 const stars=n=>[1,2,3].map(i=>`<svg class="st${i<=n?' on':''}" aria-hidden="true"><use href="#i-star"/></svg>`).join('');
 const telHref=t=>'tel:'+String(t).replace(/[^\d+*#,;]/g,'');
-// 依「第二分類 → 分類」兩層排出清單；rows 是 {s,html,dim}，dim 不算進家數
+// 依「第一分類 → 第二分類」兩層排出清單；rows 是 {s,html,dim}，dim 不算進家數
 function grouped(rows){
   const tree={}; let h='';
   for(const x of rows)((tree[groupOf(x.s)]??={})[catOf(x.s)]??=[]).push(x);
@@ -438,10 +439,19 @@ function readSelect(sel,fallback){return sel.value===NEW?($(sel.id+'New').value.
 for(const id of ['fCat','fCat2'])$(id).addEventListener('change',e=>{
   const n=$(id+'New'), on=e.target.value===NEW;n.classList.toggle('hidden',!on);if(on)n.focus();
 });
-// 換分類時，第二分類跟著帶出對應的上一層
-$('fCat').addEventListener('change',e=>{
-  const c=e.target.value;if(c===NEW)return;
-  setSelect($('fCat2'),GROUP_OF[c]||groupOf(state.stores.find(x=>x.cat===c)||{}));
+// 第二分類選單：屬於目前第一分類的排前面，其他的放後面
+const allCats=()=>[...new Set([...CAT_ORDER,...state.stores.map(catOf)])].sort(catSort);
+const catsIn=g=>allCats().filter(c=>GROUP_OF[c]===g||state.stores.some(s=>catOf(s)===c&&groupOf(s)===g));
+function fillCats(g,value){
+  const mine=catsIn(g), rest=allCats().filter(c=>!mine.includes(c)), opts=l=>l.map(c=>`<option>${esc(c)}</option>`).join('');
+  $('fCat').innerHTML=(mine.length?`<optgroup label="${esc(g)}">${opts(mine)}</optgroup><optgroup label="其他">${opts(rest)}</optgroup>`:opts(rest))+`<option value="${NEW}">自訂新名稱…</option>`;
+  setSelect($('fCat'),value);
+}
+// 換第一分類時，第二分類不屬於它就換成它底下的第一個
+$('fCat2').addEventListener('change',e=>{
+  const g=e.target.value;if(g===NEW||$('fCat').value===NEW)return;
+  const mine=catsIn(g), cur=$('fCat').value;
+  fillCats(g,!mine.length||mine.includes(cur)?cur:mine[0]);
 });
 function openEdit(id){
   editingId=id;
@@ -451,9 +461,8 @@ function openEdit(id){
   document.getElementById('fMap').value=s.map||'';
   document.getElementById('fNote').textContent=s.note||'';
   $('fTel').value=s.tel||'';
-  const uniq=(base,get,sort)=>[...new Set([...base,...state.stores.map(get)])].sort(sort);
-  fillSelect($('fCat'),uniq(CAT_ORDER,catOf,catSort),catOf(s));
-  fillSelect($('fCat2'),uniq(GROUP_ORDER,groupOf,groupSort),groupOf(s));
+  fillSelect($('fCat2'),[...new Set([...GROUP_ORDER,...state.stores.map(groupOf)])].sort(groupSort),groupOf(s));
+  fillCats(groupOf(s),catOf(s));
   document.getElementById('fHours').innerHTML=[1,2,3,4,5,6,0].map(i=>`<span>週${DAYS[i]}</span><input data-day="${i}" aria-label="週${DAYS[i]}營業時間" value="${esc(s.hours[i])}">`).join('');
   dlg.showModal();dlg.scrollTop=0;
 }
