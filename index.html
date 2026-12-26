@@ -208,11 +208,17 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 .posage{margin-left:auto;display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--sub);font-family:inherit;font-size:12.5px;font-weight:500;padding:4px 6px;min-height:32px;border-radius:6px;white-space:nowrap}
 .posage:not(.hidden)+.clock{margin-left:6px}
 .posage.old{color:var(--warn)}
-.searchrow{margin:4px 0 10px;position:relative}
+/* 新增店家在左、搜尋在右，同一排 */
+.findbar{display:flex;gap:8px;margin:12px 0 10px}
+.findbar .btn{flex:none;padding:0 13px 0 10px;min-height:44px}
+.searchrow{flex:1;min-width:0;position:relative}
 .searchrow input{padding-right:44px!important}
 .searchrow input::-webkit-search-cancel-button{display:none}
-.qclear{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--sub);font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center}
-.qclear:active{background:var(--accent-soft);color:var(--ink)}
+/* 有打字才出現的叉叉：灰色圓底，點的範圍比看到的大 */
+.qclear{position:absolute;right:0;top:0;width:44px;height:100%;border:0;padding:0;background:transparent;cursor:pointer;display:grid;place-items:center}
+.qclear::before{content:"";grid-area:1/1;width:20px;height:20px;border-radius:50%;background:#8e8e93}
+.qclear::after{content:"";grid-area:1/1;width:10px;height:10px;background:linear-gradient(45deg,transparent 43%,#111112 43% 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,#111112 43% 57%,transparent 57%)}
+.qclear:active::before{background:#c8c8ce}
 .searchrow input{width:100%;font-family:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);min-height:44px}
 #pickDlg{width:min(420px,calc(100vw - 24px))}
 #pickDlg .card{margin:10px 0 14px}
@@ -268,10 +274,10 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 <main id="pageDrink" class="hidden"></main>
 
 <main id="pageDist" class="hidden">
-  <div class="bar">
-    <button class="btn primary grow" id="addBtn"><svg class="i"><use href="#i-plus"/></svg>新增店家</button>
+  <div class="findbar">
+    <button class="btn primary" id="addBtn"><svg class="i"><use href="#i-plus"/></svg>新增店家</button>
+    <div class="searchrow"><input type="search" id="q" placeholder="搜尋店名、分類、最愛" aria-label="搜尋店家" autocomplete="off" enterkeyhint="search"><button type="button" class="qclear hidden" id="qClear" aria-label="清除搜尋"></button></div>
   </div>
-  <div class="searchrow"><input type="search" id="q" placeholder="搜尋店名、分類或我的最愛" aria-label="搜尋店家" autocomplete="off" enterkeyhint="search"><button type="button" class="qclear hidden" id="qClear" aria-label="清除搜尋">×</button></div>
   <div class="hint" id="dbHint">這裡是全部店家的資料庫，點店名可以修改或刪除。點星星：一下、兩下是喜愛程度，第三下變成綠色星星（想吃的店），第四下清掉。公里數是開車路程，會把你的大概位置傳給 OpenStreetMap 路線服務計算；查不到時顯示「直線」距離。</div>
   <div id="distList"></div>
   <h2 class="toolhead">資料管理</h2>
@@ -385,7 +391,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 
 <script>
 // 網頁版本：每次改版都要加大，開著舊版的裝置才會自動更新
-const VER=2026122617;
+const VER=2026122618;
 const KEY='eatnow-v1', POSKEY='eatnow-pos', SORTKEY='eatnow-sort2';
 const DAYS=['日','一','二','三','四','五','六'];
 const CAT_ORDER=['早餐','飯類','麵食','小吃','異國料理','速食','火鍋麻辣','健康餐','甜點','宵夜','手搖飲','紅茶冰','果汁冰飲','待補資料'];
