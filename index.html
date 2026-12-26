@@ -171,6 +171,16 @@ nav button .i{width:21px;height:21px}
 nav button.on{color:var(--accent);font-weight:700}
 dialog{border:1px solid var(--line);border-radius:12px;padding:0;width:min(520px,calc(100vw - 20px));max-width:none;max-height:90vh;max-height:90dvh;background:var(--card);color:var(--ink);overscroll-behavior:contain}
 dialog::backdrop{background:rgba(0,0,0,.78)}
+/* 修改頁：從下面滑上來，可以用手指往下拉關掉 */
+#dlg{position:fixed;inset:auto 0 0;margin:0 auto;width:min(560px,100%);border-width:1px 0 0;border-color:#4a4a4f;border-radius:20px 20px 0 0;max-height:calc(100vh - 34px);max-height:calc(100dvh - env(safe-area-inset-top) - 12px);transform:translateY(100%);transition:transform .45s cubic-bezier(.32,.72,0,1);will-change:transform}
+#dlg.in{transform:none}
+#dlg.drag{transition:none}
+#dlg::backdrop{opacity:0;transition:opacity .35s ease}
+#dlg.in::backdrop{opacity:1}
+#dlg .dlgtop{padding-top:22px;touch-action:none}
+#dlg .dlgtop::before{content:"";position:absolute;top:8px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:#6a6a70}
+#dlg .dlg{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){#dlg,#dlg::backdrop{transition:none}}
 .dlgtop{position:sticky;top:0;z-index:2;display:flex;gap:8px;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px}
 .dlg{padding:14px}
 .dlg h2{margin:0 0 4px;font-size:18px}
@@ -375,7 +385,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 
 <script>
 // 網頁版本：每次改版都要加大，開著舊版的裝置才會自動更新
-const VER=2026122616;
+const VER=2026122617;
 const KEY='eatnow-v1', POSKEY='eatnow-pos', SORTKEY='eatnow-sort2';
 const DAYS=['日','一','二','三','四','五','六'];
 const CAT_ORDER=['早餐','飯類','麵食','小吃','異國料理','速食','火鍋麻辣','健康餐','甜點','宵夜','手搖飲','紅茶冰','果汁冰飲','待補資料'];
@@ -705,7 +715,7 @@ $('chips').onclick=e=>{
 };
 
 // ---- 對話框：取消鈕、確認視窗
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{const d=b.closest('dialog');d===dlg?closeEdit():d.close()});
 let askAction=null;
 function ask(title,text,yes,action){$('askTitle').textContent=title;$('askText').textContent=text;$('askYes').textContent=yes;askAction=action;$('askDlg').showModal()}
 $('askNo').onclick=()=>$('askDlg').close();
@@ -876,7 +886,7 @@ function openEdit(id){
   setCups(drinksOf(s));showTaste();
   document.getElementById('fHours').innerHTML=[1,2,3,4,5,6,0].map(i=>`<span>週${DAYS[i]}</span><input data-day="${i}" aria-label="週${DAYS[i]}營業時間" value="${esc(s.hours[i])}"><div class="err hidden" data-err="${i}"></div>`).join('');
   $('fOk').checked=false;$('fOkRow').classList.toggle('hidden',!s.est?.length);
-  dlg.showModal();dlg.scrollTop=0;editBefore=editValues();
+  showEdit();dlg.scrollTop=0;editBefore=editValues();
   // 一打開就停在「我的最愛」：飲料停在最後那格空的，吃的停在文字最後面
   const fav=$('fDrink').classList.contains('hidden')?$('fItems'):$('cup'+cupOn);
   fav.focus({preventScroll:true});fav.setSelectionRange(fav.value.length,fav.value.length);
@@ -888,14 +898,62 @@ const isOutside=e=>{const b=dlg.getBoundingClientRect();return e.target===dlg&&(
 dlg.addEventListener('pointerdown',e=>{downOutside=isOutside(e)});
 dlg.addEventListener('click',e=>{
   if(!downOutside||!isOutside(e))return;
-  if(editValues()===editBefore)dlg.close();
-  else ask('不儲存就關閉？','你剛才改的內容還沒有儲存。','不儲存，關閉',()=>dlg.close());
+  leaveEdit();
 });
+const leaveEdit=()=>editValues()===editBefore?closeEdit():ask('不儲存就關閉？','你剛才改的內容還沒有儲存。','不儲存，關閉',closeEdit);
+dlg.addEventListener('cancel',e=>{if(e.target===dlg){e.preventDefault();leaveEdit()}});
+// 修改頁滑上來、滑下去
+let editTimer=0;
+function showEdit(){
+  clearTimeout(editTimer);dlg.style.transform='';
+  if(!dlg.open)dlg.showModal();
+  dlg.getBoundingClientRect(); // 先算好在畫面下面的位置，才會有滑上來的過程
+  dlg.classList.add('in');
+}
+function closeEdit(){
+  if(!dlg.open)return;
+  document.activeElement?.blur();
+  dlg.classList.remove('in','drag');dlg.style.transform='';
+  clearTimeout(editTimer);
+  editTimer=setTimeout(()=>dlg.close(),matchMedia('(prefers-reduced-motion:reduce)').matches?0:380);
+}
+// 跟著手指往下拉：拉超過四分之一或快速往下甩就關掉，不然彈回去。內容要先捲到最上面才拉得動
+let pull=null;
+dlg.addEventListener('touchstart',e=>{
+  pull=null;
+  if(e.touches.length>1||!dlg.classList.contains('in'))return;
+  const top=!!e.target.closest('.dlgtop'), ta=e.target.closest('textarea');
+  if(!top&&(dlg.scrollTop>0||ta&&ta.scrollHeight>ta.clientHeight+2))return;
+  const p=e.touches[0];pull={x:p.clientX,y:p.clientY,on:false,d:0,v:0,ly:p.clientY,lt:e.timeStamp};
+},{passive:true});
+dlg.addEventListener('touchmove',e=>{
+  if(!pull)return;
+  const p=e.touches[0], dx=p.clientX-pull.x, dy=p.clientY-pull.y;
+  if(!pull.on){
+    if(!dx&&!dy)return;
+    if(dy<=0||Math.abs(dx)>dy||!e.cancelable){pull=null;return}
+    pull.on=true;dlg.classList.add('drag');
+  }
+  e.preventDefault();
+  const dt=e.timeStamp-pull.lt;
+  if(dt>0){pull.v=(p.clientY-pull.ly)/dt;pull.ly=p.clientY;pull.lt=e.timeStamp}
+  pull.d=Math.max(0,dy);dlg.style.transform=`translateY(${pull.d}px)`;
+},{passive:false});
+const pullEnd=e=>{
+  const p=pull;pull=null;if(!p?.on)return;
+  dlg.getBoundingClientRect();dlg.classList.remove('drag');
+  const flick=e.timeStamp-p.lt<80&&p.v>.6&&p.d>30;
+  const go=e.type==='touchend'&&(p.d>dlg.offsetHeight/4||flick);
+  if(go&&editValues()===editBefore){closeEdit();return}
+  dlg.style.transform='';
+  if(go)leaveEdit();
+};
+dlg.addEventListener('touchend',pullEnd);dlg.addEventListener('touchcancel',pullEnd);
 $('delBtn').onclick=()=>{
   const s=state.stores.find(x=>x.id===editingId);if(!s)return;
   ask('確定刪除這家店？',`「${s.name}」會從清單移除。之後可以到全部店家最下面的「已刪除的店」復原。`,'確定刪除',()=>{
     state.stores=state.stores.filter(x=>x!==s);state.deleted.push(s.id);state.trash.push(s);
-    dlg.close();save();render();
+    closeEdit();save();render();
   });
 };
 $('editForm').addEventListener('submit',e=>{
@@ -919,7 +977,7 @@ $('editForm').addEventListener('submit',e=>{
     s.items=cupNames();
   }
   if(changedHours||$('fOk').checked){s.hoursEdited=true;s.note='';delete s.est;delete s.special;if(hours.some(Boolean))s.todo=false}
-  dlg.close();save();render();
+  closeEdit();save();render();
 });
 
 // ---- 已刪除的店
