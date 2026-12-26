@@ -10,12 +10,12 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="吃什麼">
-<meta name="theme-color" content="#070c16">
+<meta name="theme-color" content="#000000">
 <title>現在吃什麼</title>
 <style>
 :root{
   color-scheme:dark;
-  --bg:#070c16;--card:#0e1728;--field:#0a1120;--ink:#e6eef9;--sub:#8fa3c2;--line:#20304d;
+  --bg:#000;--card:#0e1728;--field:#0a1120;--ink:#e6eef9;--sub:#8fa3c2;--line:#20304d;
   --accent:#4cc3ff;--accent-soft:#10304a;--ok:#46dcae;--ok-soft:#0d3230;--warn:#ffc15c;--warn-soft:#382a14;
   --star:#ffd05c;--danger:#ff7d86;--danger-soft:#3a1822;
   --num:ui-monospace,"SF Mono",Menlo,monospace;
@@ -24,9 +24,7 @@
 html,body{margin:0;color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-text-size-adjust:100%}
 html{background:var(--bg)}
-body{padding:0 16px calc(90px + env(safe-area-inset-bottom));min-height:100vh;
-  background:linear-gradient(rgba(76,195,255,.035) 1px,transparent 1px) 0 0/24px 24px,
-    linear-gradient(90deg,rgba(76,195,255,.035) 1px,transparent 1px) 0 0/24px 24px}
+body{padding:0 16px calc(90px + env(safe-area-inset-bottom));min-height:100vh;background:var(--bg)}
 button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button{font-family:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -54,7 +52,8 @@ button.cat{color:var(--accent);padding-left:12px}
 [aria-expanded=true]>.chev{transform:rotate(180deg)}
 .foldall{display:flex;justify-content:flex-end;margin-top:8px}
 @media (prefers-reduced-motion:reduce){.chev{transition:none}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 10px 11px 13px;margin-bottom:8px;display:flex;gap:8px;align-items:stretch}
+/* 立體卡片：純黑底看不到陰影，改用上緣亮邊＋下緣厚度 */
+.card{background:var(--card);border:1px solid #2a3d60;border-top-color:#4a6594;border-bottom-color:#16233c;border-radius:12px;padding:11px 10px 11px 13px;margin-bottom:13px;box-shadow:inset 0 1px 0 rgba(160,195,255,.16),inset 0 -8px 12px -8px rgba(0,0,0,.55),0 4px 0 #15223a,0 5px 0 #263858;display:flex;gap:8px;align-items:stretch}
 .card .main{flex:1;min-width:0;cursor:pointer}
 .card .name{font-size:16px;font-weight:600;line-height:1.35}
 .card .items{font-size:13px;color:var(--sub);margin-top:3px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -148,7 +147,7 @@ button.cat{color:var(--accent);padding-left:12px}
 .chips.sub button{background:transparent;min-height:36px;font-size:13.5px}
 .chips.sub button[aria-pressed=true]{background:var(--accent-soft)}
 .hint{font-size:13px;color:var(--sub);margin:8px 0 10px;line-height:1.55}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--field);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6;transition:transform .25s ease}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6;transition:transform .25s ease}
 /* 往下滑時藏起來，往上滑再出現 */
 nav.hide{transform:translateY(100%)}
 @media (prefers-reduced-motion:reduce){nav{transition:none}}
@@ -191,7 +190,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
 .qclear:active{background:var(--accent-soft);color:var(--ink)}
 .searchrow input{width:100%;font-family:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);min-height:44px}
 #pickDlg{width:min(420px,calc(100vw - 24px))}
-#pickDlg .card{margin:10px 0 4px}
+#pickDlg .card{margin:10px 0 14px}
 #askDlg{width:min(340px,calc(100vw - 40px))}
 #askDlg p{margin:6px 0 18px;line-height:1.6;color:var(--sub)}
 </style>
@@ -361,7 +360,7 @@ dialog::backdrop{background:rgba(2,5,12,.75)}
 
 <script>
 // 網頁版本：每次改版都要加大，開著舊版的裝置才會自動更新
-const VER=2026122602;
+const VER=2026122603;
 const KEY='eatnow-v1', POSKEY='eatnow-pos', SORTKEY='eatnow-sort2';
 const DAYS=['日','一','二','三','四','五','六'];
 const CAT_ORDER=['早餐','飯類便當','麵食','小吃','異國料理','速食','火鍋麻辣','健康餐','甜點','宵夜','手搖飲','紅茶冰','果汁冰飲','待補資料'];
