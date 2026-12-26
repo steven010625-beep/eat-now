@@ -18,12 +18,14 @@
   --bg:#000;--card:#1d1d1f;--field:#111112;--ink:#f7f7f7;--sub:#b4b4b8;--line:#38383b;
   --accent:#f0f0f0;--accent-soft:#3c3c40;--ok:#46dcae;--ok-soft:#0d3230;--hot:#c8c8ce;--hot-soft:#3c3c40;--warn:#ffd166;--warn-soft:#382a14;
   --star:#ffd05c;--want:#7be04f;--danger:#ff7d86;--danger-soft:#3a1822;
+  --ease:cubic-bezier(.22,1,.36,1);
   --num:ui-monospace,"SF Mono",Menlo,monospace;
 }
 *{box-sizing:border-box}
 html,body{margin:0;color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-text-size-adjust:100%}
-html{background:var(--bg)}
+html{background:var(--bg);overflow-x:hidden}
+body{overflow-x:clip} /* 左右滑動換頁時，移到旁邊的內容不會撐寬畫面 */
 body{padding:0 16px calc(90px + env(safe-area-inset-bottom));min-height:100vh;background:var(--bg)}
 button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button{font-family:inherit;cursor:pointer}
@@ -47,12 +49,12 @@ button.group,button.cat{width:100%;border:0;background:transparent;color:var(--i
 .group span,.cat span{font:500 13px var(--num);color:var(--sub)}
 .cat{margin:0;font-size:15px;font-weight:600;display:flex;align-items:center;gap:7px;min-height:44px}
 button.cat{color:var(--accent);padding-left:12px}
-.chev{color:var(--sub);transition:transform .15s;order:2}
+.chev{color:var(--sub);transition:transform .28s var(--ease);order:2}
 .cat .chev{margin-left:auto}
 [aria-expanded=true]>.chev{transform:rotate(180deg)}
 .foldall{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:8px}
 /* 設計說明：純文字按鈕，點了才在下面顯示說明 */
-.helpbtn{border:0;background:transparent;color:var(--sub);font:inherit;font-size:14px;min-height:42px;padding:0 10px;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.helpbtn{border:0;background:transparent;color:var(--sub);font:inherit;font-size:14px;min-height:44px;padding:0 10px;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
 .helpbtn[aria-expanded=true]{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.chev{transition:none}}
 /* 純黑底看不到黑色陰影：用較亮的卡片、清楚的邊線和上緣受光線做出浮起來的感覺，不用模糊 */
@@ -62,9 +64,18 @@ button.cat{color:var(--accent);padding-left:12px}
 .card.top{box-shadow:inset 1.5px 0 0 var(--star),inset 0 1px 0 #5f5f65}
 /* 按下去往內縮、變暗 */
 .card:has(.main:active):not(:has(.more:active)){transform:scale(.975);filter:brightness(.8)}
-.btn,.iconbtn,.chips button,.seg button{transition:transform .1s,filter .1s}
-.btn:active,.iconbtn:active,.chips button:active,.seg button:active{transform:scale(.94);filter:brightness(.8)}
-@media (prefers-reduced-motion:reduce){.card,.btn,.iconbtn,.chips button,.seg button{transition:none}}
+/* 所有按鈕：按下去縮一下、變暗；整排的按鈕縮得少一點 */
+button,.iconbtn{transition:transform .12s var(--ease),filter .12s}
+button:active,.iconbtn:active{transform:scale(.94);filter:brightness(.8)}
+button.group:active,button.cat:active,.toolitem:active,.bkwarn:active,.dlgtop .btn:active{transform:scale(.975)}
+@media (prefers-reduced-motion:reduce){.card,button,.iconbtn{transition:none}.card,button:active,.iconbtn:active{transform:none!important}}
+/* 捲動進場：畫面以下的卡片先隱形，捲到才淡入（由 JS 加上，播完就移除） */
+[data-rv]{opacity:0!important}
+/* 平滑展開、收合 */
+.acc{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .28s var(--ease),visibility .28s}
+.acc.open{grid-template-rows:1fr;visibility:visible}
+.acc>div{min-height:0;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.acc{transition:none}}
 .card .main{flex:1;min-width:0;cursor:pointer}
 .card .name{font-size:16px;font-weight:600;line-height:1.35}
 .card .items{font-size:13px;color:var(--sub);margin-top:3px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -108,7 +119,8 @@ button.cat{color:var(--accent);padding-left:12px}
 .side{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:2px}
 .acts{display:flex;gap:6px}
 .iconbtn{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--accent);text-decoration:none}
-.card .iconbtn{width:42px;height:36px;background:#3a3a3f;border-color:#505056;box-shadow:inset 0 1px 0 #66666d}
+.card .iconbtn{width:42px;height:36px;background:#3a3a3f;border-color:#505056;box-shadow:inset 0 1px 0 #66666d;position:relative}
+.card .iconbtn::before{content:"";position:absolute;inset:-4px -3px} /* 看起來一樣大，可以點的範圍加大到 44px */
 .iconbtn.del{color:var(--danger);cursor:pointer}
 .toolhead{font-size:16px;margin:28px 0 8px}
 .datalist{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -121,10 +133,9 @@ button.cat{color:var(--accent);padding-left:12px}
 .toolitem .tval.bad{color:var(--danger);font-weight:600}
 .toolitem .tgo{transform:rotate(-90deg);color:var(--sub);width:16px;height:16px}
 .adv{margin-top:12px}
-.adv summary{cursor:pointer;color:var(--sub);font-size:14px;padding:10px 0;min-height:44px;display:flex;align-items:center;gap:6px;list-style:none}
-.adv summary::-webkit-details-marker{display:none}
-.adv summary::before{content:"▸";transition:transform .15s}
-.adv[open] summary::before{transform:rotate(90deg)}
+.advbtn{border:0;background:transparent;cursor:pointer;color:var(--sub);font-size:14px;padding:10px 0;min-height:44px;display:flex;align-items:center;gap:6px}
+.advbtn::before{content:"▸";transition:transform .28s var(--ease)}
+.advbtn[aria-expanded=true]::before{transform:rotate(90deg)}
 .toolitem .tval.warn{color:var(--warn);font-weight:600}
 #trashList h2{display:flex;align-items:center;gap:8px;margin:6px 0 4px}
 #trashList h2+.hint{margin-top:0}
@@ -140,7 +151,7 @@ button.cat{color:var(--accent);padding-left:12px}
 .empty-msg{color:var(--sub);text-align:center;padding:56px 10px;font-size:15px}
 .empty-msg .i{width:36px;height:36px;display:block;margin:0 auto 12px}
 .bar{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap;align-items:center}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 13px;border-radius:8px;font-size:15px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 13px;border-radius:8px;font-size:15px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .btn .i{width:18px;height:18px}
 .btn.primary{background:var(--hot);border-color:var(--hot);color:#17130c;font-weight:700}
 .btn.danger{color:var(--danger);border-color:#4a2e31}
@@ -156,12 +167,12 @@ button.cat{color:var(--accent);padding-left:12px}
 .chips{display:flex;gap:8px;margin:0 -16px;padding:10px 16px 0;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 @media (min-width:700px){.chips{flex-wrap:wrap}}
-.chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:0 14px;min-height:40px;font-size:14.5px;white-space:nowrap}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:0 14px;min-height:44px;font-size:14.5px;white-space:nowrap}
 .chips button span{font:500 12.5px var(--num);color:var(--sub);margin-left:5px}
 .chips button[aria-pressed=true]{background:var(--hot-soft);border-color:var(--hot);color:var(--hot);font-weight:600}
 .chips .draw{display:inline-flex;align-items:center;gap:6px;background:var(--hot);border-color:var(--hot);color:#17130c;font-weight:700}
 .chips .draw .i{width:18px;height:18px}
-.chips.sub button{background:transparent;min-height:36px;font-size:13.5px}
+.chips.sub button{background:transparent;font-size:13.5px}
 .chips.sub button[aria-pressed=true]{background:var(--hot-soft)}
 .chips button[aria-pressed=true] span{color:inherit}
 .hint{font-size:13px;color:var(--sub);margin:8px 0 10px;line-height:1.55}
@@ -174,16 +185,26 @@ nav button .i{width:21px;height:21px}
 nav button.on{color:var(--accent);font-weight:700}
 dialog{border:1px solid var(--line);border-radius:12px;padding:0;width:min(520px,calc(100vw - 20px));max-width:none;max-height:90vh;max-height:90dvh;background:var(--card);color:var(--ink);overscroll-behavior:contain}
 dialog::backdrop{background:rgba(0,0,0,.78)}
-/* 修改頁：從下面滑上來，可以用手指往下拉關掉 */
-#dlg{position:fixed;inset:auto 0 0;margin:0 auto;width:min(560px,100%);border-width:1px 0 0;border-color:#4a4a4f;border-radius:20px 20px 0 0;max-height:calc(100vh - 34px);max-height:calc(100dvh - env(safe-area-inset-top) - 12px);transform:translateY(100%);transition:transform .45s cubic-bezier(.32,.72,0,1);will-change:transform}
-#dlg.in{transform:none}
-#dlg.drag{transition:none}
-#dlg::backdrop{opacity:0;transition:opacity .35s ease}
-#dlg.in::backdrop{opacity:1}
-#dlg .dlgtop{padding-top:22px;touch-action:none}
-#dlg .dlgtop::before{content:"";position:absolute;top:8px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:#6a6a70}
-#dlg .dlg{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
-@media (prefers-reduced-motion:reduce){#dlg,#dlg::backdrop{transition:none}}
+/* 修改、新增、備份、已刪除：從下面滑上來，可以用手指往下拉關掉 */
+.sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(560px,100%);border-width:1px 0 0;border-color:#4a4a4f;border-radius:20px 20px 0 0;max-height:calc(100vh - 34px);max-height:calc(100dvh - env(safe-area-inset-top) - 12px);transform:translateY(100%);transition:transform .45s cubic-bezier(.32,.72,0,1);will-change:transform}
+.sheet.in{transform:none}
+.sheet.drag{transition:none}
+.sheet::backdrop{opacity:0;transition:opacity .35s ease}
+.sheet.in::backdrop{opacity:1}
+.sheet .dlgtop{padding-top:22px;touch-action:none}
+.sheet .dlgtop::before{content:"";position:absolute;top:8px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:#6a6a70}
+.sheet .dlg{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){.sheet,.sheet::backdrop{transition:none}}
+/* 抽籤、確認視窗：淡入淡出，稍微放大 */
+@keyframes popIn{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@keyframes popOut{to{opacity:0;transform:translateY(10px) scale(.97)}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes fadeOut{to{opacity:0}}
+.pop[open]{animation:popIn .28s var(--ease)}
+.pop[open]::backdrop{animation:fadeIn .2s}
+.pop.out{animation:popOut .16s ease-in forwards;pointer-events:none}
+.pop.out::backdrop{animation:fadeOut .16s forwards}
+@media (prefers-reduced-motion:reduce){.pop[open],.pop[open]::backdrop,.pop.out,.pop.out::backdrop{animation:none}}
 .dlgtop{position:sticky;top:0;z-index:2;display:flex;gap:8px;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px}
 .dlg{padding:14px}
 .dlg h2{margin:0 0 4px;font-size:18px}
@@ -268,8 +289,8 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
   <button class="bkwarn hidden" id="bkWarn"><svg class="i"><use href="#i-alert"/></svg>同步停住了，點這裡處理</button>
 </header>
 
+<div class="hint hidden" id="locHint" role="status"></div>
 <div id="tools" class="tools">
-  <div class="hint hidden" id="locHint" role="status"></div>
   <div id="chips"></div>
 </div>
 
@@ -289,11 +310,13 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
     <button class="toolitem" id="bkBtn"><svg class="i"><use href="#i-cloud"/></svg><span class="tname">備份與同步</span><span class="tval" id="bkVal"></span><svg class="i tgo"><use href="#i-chev"/></svg></button>
     <button class="toolitem" id="trashBtn"><svg class="i"><use href="#i-trash"/></svg><span class="tname">待補資料與已刪除的店</span><span class="tval" id="trashVal"></span><svg class="i tgo"><use href="#i-chev"/></svg></button>
   </div>
-  <details class="adv">
-    <summary>進階（還原預設資料）</summary>
-    <div class="bar"><button class="btn danger" id="resetBtn">還原預設資料</button></div>
-    <div class="hint">會清掉你改過的分類、我的最愛、星星、新增和刪除的店。</div>
-  </details>
+  <div class="adv">
+    <button type="button" class="advbtn" id="advBtn" aria-expanded="false" aria-controls="advBox">進階（還原預設資料）</button>
+    <div class="acc" id="advBox"><div>
+      <div class="bar"><button class="btn danger" id="resetBtn">還原預設資料</button></div>
+      <div class="hint">會清掉你改過的分類、我的最愛、星星、新增和刪除的店。</div>
+    </div></div>
+  </div>
   <div class="hint">修改的內容存在這台裝置的瀏覽器裡。開啟「備份與同步」後，會存到你的私人 GitHub，並和其他貼了金鑰的裝置同步。</div>
 </main>
 
@@ -303,7 +326,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
   <button data-page="dist"><svg class="i"><use href="#i-list"/></svg>全部店家</button>
 </nav>
 
-<dialog id="addDlg"><form id="addForm">
+<dialog id="addDlg" class="sheet"><form id="addForm">
   <div class="dlgtop">
     <button type="button" class="btn grow" data-close>取消</button>
     <button class="btn primary grow">新增</button>
@@ -321,7 +344,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
   </div>
 </form></dialog>
 
-<dialog id="dlg"><form id="editForm">
+<dialog id="dlg" class="sheet"><form id="editForm">
   <div class="dlgtop">
     <button type="button" class="btn danger grow" id="delBtn">刪除</button>
     <button type="button" class="btn grow" data-close>取消</button>
@@ -348,12 +371,12 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
   </div>
 </form></dialog>
 
-<dialog id="trashDlg">
+<dialog id="trashDlg" class="sheet">
   <div class="dlgtop"><button type="button" class="btn grow" data-close>關閉</button></div>
   <div class="dlg"><div id="trashList"></div></div>
 </dialog>
 
-<dialog id="bkDlg">
+<dialog id="bkDlg" class="sheet">
   <div class="dlgtop"><button type="button" class="btn grow" data-close>關閉</button></div>
   <div class="dlg">
     <h2>備份與同步</h2>
@@ -376,7 +399,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
   </div>
 </dialog>
 
-<dialog id="pickDlg"><div class="dlg">
+<dialog id="pickDlg" class="pop"><div class="dlg">
   <h2>就吃這家吧</h2>
   <div id="pickCard"></div>
   <div class="bar">
@@ -385,7 +408,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
   </div>
 </div></dialog>
 
-<dialog id="askDlg"><div class="dlg">
+<dialog id="askDlg" class="pop"><div class="dlg">
   <h2 id="askTitle"></h2><p id="askText"></p>
   <div class="bar">
     <button class="btn grow" id="askNo">取消</button>
@@ -395,7 +418,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 
 <script>
 // 網頁版本：每次改版都要加大，開著舊版的裝置才會自動更新
-const VER=2026122619;
+const VER=2026122705;
 const KEY='eatnow-v1', POSKEY='eatnow-pos', SORTKEY='eatnow-sort2';
 const DAYS=['日','一','二','三','四','五','六'];
 const CAT_ORDER=['早餐','飯類','麵食','小吃','異國料理','速食','火鍋麻辣','健康餐','甜點','宵夜','手搖飲','紅茶冰','果汁冰飲','待補資料'];
@@ -524,6 +547,7 @@ const estText=s=>s.est?.length?`週${s.est.map(i=>DAYS[i]).join('、')}時間為
 function foldHead(cls,key,name,n){
   return `<button class="${cls}" data-fold="${esc(key)}" aria-expanded="${opened.has(key)}">${esc(name)}<span>${n}</span>${icon('chev','chev')}</button>`;
 }
+const foldBody=(key,html)=>`<div data-body="${esc(key)}">${html}</div>`;
 // 依「第一分類 → 第二分類」兩層排出清單；rows 是 {s,html}
 const HELP='這裡是全部店家的資料庫，點店名可以修改或刪除。點星星：一下、兩下是喜愛程度，第三下變成綠色星星（想吃的店），第四下清掉。公里數是開車路程，會把你的大概位置傳給 OpenStreetMap 路線服務計算；查不到時顯示「直線」距離。';
 let helpOpen=false;
@@ -534,19 +558,21 @@ function grouped(rows){
   const count=l=>l.length, keys=[];
   for(const g of Object.keys(tree).sort(groupSort)){
     const cats=Object.keys(tree[g]).sort(catSort), flat=cats.length===1&&cats[0]===g;
+    let body='';
     keys.push(g);
     h+=foldHead('group',g,g,count(cats.flatMap(c=>tree[g][c])));
     for(const c of cats){
       const key=g+' / '+c, cards=()=>tree[g][c].map(x=>x.html).join('');
       if(!flat)keys.push(key);
       if(!opened.has(g))continue;
-      if(flat){h+=cards();continue}
-      h+=foldHead('cat',key,c,count(tree[g][c]));
-      if(opened.has(key))h+=cards();
+      if(flat){body+=cards();continue}
+      body+=foldHead('cat',key,c,count(tree[g][c]));
+      if(opened.has(key))body+=foldBody(key,cards());
     }
+    if(body)h+=foldBody(g,body);
   }
   const all=keys.every(k=>opened.has(k));
-  h=`<div class="foldall"><button type="button" class="helpbtn" id="helpBtn" aria-expanded="${helpOpen}" aria-controls="helpText">${icon('info','s')}設計說明</button><button class="btn" data-foldall="${all?'':esc(JSON.stringify(keys))}">${all?'全部收合':'全部展開'}</button></div><div class="hint${helpOpen?'':' hidden'}" id="helpText">${HELP}</div>`+h;
+  h=`<div class="foldall"><button type="button" class="helpbtn" id="helpBtn" aria-expanded="${helpOpen}" aria-controls="helpText">${icon('info','s')}設計說明</button><button class="btn" data-foldall="${all?'':esc(JSON.stringify(keys))}">${all?'全部收合':'全部展開'}</button></div><div class="acc${helpOpen?' open':''}" id="helpText"><div><div class="hint">${HELP}</div></div></div>`+h;
   return h;
 }
 
@@ -589,7 +615,9 @@ function card(s,st,{soon=false,showCat=false}={}){
 // 能吃／能喝：直接列出店家。pick 記住各頁選的分類（重新打開就回到全部）
 const pick={open:{g:'',c:''},drink:{g:'飲料',c:''}};
 // 喜愛優先：想吃的店（綠星）最前，再來星星多的在前，一樣多就近的在前；還沒開的店永遠排最後
-const listSort=(x,y)=>(x.soon-y.soon)||(sortMode==='love'?(y.s.love||0)-(x.s.love||0):0)||byDist(x.s,y.s);
+// 想吃的店（綠星）不管選哪一種都排最前面，不看公里數
+const byMode=(a,b)=>((b.love===3)-(a.love===3))||(sortMode==='love'?(b.love||0)-(a.love||0):0)||byDist(a,b); // 三頁共用的「喜愛／距離」
+const listSort=(x,y)=>(x.soon-y.soon)||byMode(x.s,y.s);
 const drawBtn=()=>pickList.length>1?`<button class="draw" data-pick>${icon('dice')}抽籤</button>`:'';
 function chipRow(level,names,cur,n,cls='',lead=''){
   return `<div class="chips ${cls}" data-row="${page+level+(level==='c'?pick[page].g:'')}">`+lead+['',...names].map(c=>`<button data-chip="${level}" data-v="${esc(c)}" aria-pressed="${c===cur}">${c?esc(c):'全部'}<span>${n(c)}</span></button>`).join('')+'</div>';
@@ -617,7 +645,6 @@ function renderOpen(name){
     const pos=Object.fromEntries([...document.querySelectorAll('.chips')].map(x=>[x.dataset.row,x.scrollLeft]));
     $('chips').innerHTML=h;
     document.querySelectorAll('.chips').forEach(x=>x.scrollLeft=pos[x.dataset.row]||0);
-    document.querySelectorAll('#sortSeg button').forEach(b=>b.classList.toggle('on',b.dataset.sort===sortMode));
   }
   let h=list.map(x=>card(x.s,x.st,{soon:x.soon,showCat:true})).join('');
   if(!h){
@@ -634,18 +661,19 @@ const norm=t=>String(t||'').toLowerCase().replace(/\s+/g,'');
 function renderDist(){
   const d=curDate(), q=norm($('q').value);
   if(q){
-    const hit=state.stores.filter(s=>norm([s.name,catOf(s),groupOf(s),s.items,...drinksOf(s)].join('|')).includes(q)).sort(byDist);
+    const hit=state.stores.filter(s=>norm([s.name,catOf(s),groupOf(s),s.items,...drinksOf(s)].join('|')).includes(q)).sort(byMode);
     $('distList').innerHTML=hit.map(s=>card(s,status(s,d),{showCat:true})).join('')
       ||`<div class="empty-msg">找不到「${esc($('q').value.trim())}」</div>`;
     return;
   }
-  $('distList').innerHTML=grouped(state.stores.filter(s=>!s.todo).sort(byDist).map(s=>({s,html:card(s,status(s,d))})));
+  $('distList').innerHTML=grouped(state.stores.filter(s=>!s.todo).sort(byMode).map(s=>({s,html:card(s,status(s,d))})));
   paintTools();
 }
 $('distList').addEventListener('click',e=>{
   const b=e.target.closest('#helpBtn');if(!b)return;
-  helpOpen=!helpOpen;b.setAttribute('aria-expanded',helpOpen);$('helpText').classList.toggle('hidden',!helpOpen);
+  helpOpen=!helpOpen;b.setAttribute('aria-expanded',helpOpen);$('helpText').classList.toggle('open',helpOpen);
 });
+$('advBtn').onclick=()=>{const on=$('advBox').classList.toggle('open');$('advBtn').setAttribute('aria-expanded',on)};
 $('q').oninput=()=>{$('qClear').classList.toggle('hidden',!$('q').value);renderDist()};
 $('qClear').onclick=()=>{$('q').value='';$('q').oninput();$('q').focus()};
 $('q').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}; // 按搜尋收起鍵盤
@@ -658,16 +686,15 @@ function pickOne(){
   for(const x of pool){r-=(x.love||0)+1;if(r<0){s=x;break}}
   pickedId=s.id;
   $('pickCard').innerHTML=card(s,status(s,curDate()),{showCat:true});
-  if(!$('pickDlg').open)$('pickDlg').showModal();
+  openPop($('pickDlg'));
   clampItems($('pickCard'));
 }
 $('pickAgain').onclick=pickOne;
-$('pickDlg').addEventListener('click',e=>{if(e.target===$('pickDlg'))$('pickDlg').close()}); // 點外面關閉
+$('pickDlg').addEventListener('click',e=>{if(e.target===$('pickDlg'))closePop($('pickDlg'))}); // 點外面關閉
 // 位置是多久以前定的；超過 30 分鐘換成提醒顏色
 // 放在標題那列，不多佔一行；點一下重新定位
 function renderPosAge(){
   const el=$('posAge');
-  el.classList.toggle('hidden',page==='dist');
   const min=myPos?.at?Math.floor((Date.now()-myPos.at)/60000):null;
   const ago=min<1?'剛剛':min<60?` ${min} 分鐘前`:min<1440?` ${Math.floor(min/60)} 小時前`:` ${Math.floor(min/1440)} 天前`;
   el.classList.toggle('old',min==null||min>=30);
@@ -678,18 +705,63 @@ $('posAge').onclick=()=>locate(true);
 // 底部選單：往下滑超過 8px 就藏起來，往上滑或滑到最底就出現
 let lastY=scrollY;
 addEventListener('scroll',()=>{
+  rvSeen=Math.max(rvSeen,scrollY+innerHeight);
   const y=Math.max(0,scrollY), nav=document.querySelector('nav');
   const bottom=y+innerHeight>=document.documentElement.scrollHeight-4;
   if(Math.abs(y-lastY)<8&&!bottom)return;
   nav.classList.toggle('hide',y>lastY&&y>80&&!bottom);
   lastY=y;
 },{passive:true});
+// ---- 動態效果；手機設定「減少動態效果」時全部直接顯示
+const EASE='cubic-bezier(.22,1,.36,1)';
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fadeIn=el=>{if(!calm())el.animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:280,easing:EASE})};
+const slideH=(el,from,to)=>calm()||from===to?null:el.animate([{height:from+'px',maxHeight:from+'px',overflow:'hidden'},{height:to+'px',maxHeight:to+'px',overflow:'hidden'}],{duration:280,easing:EASE});
+// 捲動進場：rvSeen 是這一頁看過最下面的位置，只有還沒看過的卡片才淡入，定時重畫時不會重播
+let rvSeen=0, rvIO=null;
+function armCards(){
+  rvIO?.disconnect();rvIO=null;
+  rvSeen=Math.max(rvSeen,scrollY+innerHeight);
+  if(calm()||!('IntersectionObserver' in window))return;
+  const below=[...document.querySelectorAll('main:not(.hidden) .card')].filter(c=>c.getBoundingClientRect().top+scrollY>rvSeen);
+  if(!below.length)return;
+  rvIO=new IntersectionObserver((list,io)=>{
+    let i=0;
+    for(const x of list){
+      if(!x.isIntersecting)continue;
+      const c=x.target;io.unobserve(c);delete c.dataset.rv;
+      c.animate([{opacity:0,translate:'0 16px'},{}],{duration:400,easing:EASE,delay:Math.min(i++,5)*50,fill:'backwards'});
+    }
+  },{rootMargin:'0px 0px -24px 0px'});
+  for(const c of below){c.dataset.rv='';rvIO.observe(c)}
+}
+// 換頁、換分類：內容淡入，並重新計算哪些卡片還沒看過
+function enter(){rvSeen=0;render();fadeIn(document.querySelector('main:not(.hidden)'))}
+// 分類展開、收合：收合要先播完再重畫
+const bodyOf=k=>[...document.querySelectorAll('#distList [data-body]')].find(x=>x.dataset.body===k);
+const headOf=k=>[...document.querySelectorAll('#distList [data-fold]')].find(x=>x.dataset.fold===k);
+function toggleFold(k){
+  const close=opened.has(k), el=bodyOf(k);
+  close?opened.delete(k):opened.add(k);lsSet(FOLDKEY,[...opened]);
+  if(!close){
+    render();
+    const b=bodyOf(k);if(b)slideH(b,0,b.offsetHeight);
+    if(!calm())headOf(k)?.querySelector('.chev').animate([{transform:'rotate(0)'},{transform:'rotate(180deg)'}],{duration:280,easing:EASE});
+    return;
+  }
+  headOf(k)?.setAttribute('aria-expanded','false');
+  const an=el&&slideH(el,el.offsetHeight,0);
+  if(!an){render();return}
+  el.style.cssText='height:0;overflow:hidden'; // 播完到重畫之間不會閃回來
+  an.onfinish=()=>{if(el.isConnected&&!opened.has(k))render()};
+}
 function render(){
   const d=curDate();
   document.getElementById('clock').textContent=`週${DAYS[d.getDay()]} ${hm(d.getHours()*60+d.getMinutes())}`;
+  document.querySelectorAll('#sortSeg button').forEach(b=>b.classList.toggle('on',b.dataset.sort===sortMode));
   // 只畫目前看的那一頁；切換分頁時會再畫
   if(page==='dist')renderDist();else renderOpen(page);
-  renderPosAge();clampItems();
+  renderPosAge();clampItems();armCards();
 }
 // 我的最愛超過兩行就收起來，按「展開」看全部（展開過的店會記住）
 const MOREKEY='eatnow-more';
@@ -727,15 +799,26 @@ $('sortSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;sortMod
 $('chips').onclick=e=>{
   const b=e.target.closest('[data-chip]');if(!b)return;
   const p=pick[page];p[b.dataset.chip]=b.dataset.v;if(b.dataset.chip==='g')p.c='';
-  render();
+  enter();
 };
 
 // ---- 對話框：取消鈕、確認視窗
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{const d=b.closest('dialog');d===dlg?closeEdit():d.close()});
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{const d=b.closest('dialog');d.classList.contains('sheet')?closeSheet(d):closePop(d)});
+// 抽籤、確認視窗：淡出播完才真的關閉
+function openPop(d){clearTimeout(d.timer);d.classList.remove('out');if(!d.open)d.showModal()}
+function closePop(d){
+  if(!d.open)return;
+  if(calm()){d.close();return}
+  d.classList.add('out');clearTimeout(d.timer);d.timer=setTimeout(()=>d.close(),160);
+}
+document.querySelectorAll('.pop').forEach(d=>{
+  d.addEventListener('cancel',e=>{e.preventDefault();closePop(d)});
+  d.addEventListener('close',()=>{clearTimeout(d.timer);d.classList.remove('out')});
+});
 let askAction=null;
-function ask(title,text,yes,action){$('askTitle').textContent=title;$('askText').textContent=text;$('askYes').textContent=yes;askAction=action;$('askDlg').showModal()}
-$('askNo').onclick=()=>$('askDlg').close();
-$('askYes').onclick=()=>{$('askDlg').close();askAction()};
+function ask(title,text,yes,action){$('askTitle').textContent=title;$('askText').textContent=text;$('askYes').textContent=yes;askAction=action;openPop($('askDlg'))}
+$('askNo').onclick=()=>closePop($('askDlg'));
+$('askYes').onclick=()=>{closePop($('askDlg'));askAction()};
 
 // ---- events
 document.getElementById('modeSeg').onclick=e=>{
@@ -750,25 +833,70 @@ function nowText(){const n=new Date();n.setMinutes(n.getMinutes()-n.getTimezoneO
 function setInputNow(){timeTouched=false;$('timeInput').value=nowText();$('timeReset').classList.add('hidden')}
 $('timeInput').oninput=e=>{timeTouched=!!e.target.value&&e.target.value!==nowText();$('timeReset').classList.toggle('hidden',!timeTouched);render()};
 $('timeReset').onclick=()=>{setInputNow();render()};
-document.querySelector('nav').onclick=e=>{
-  const b=e.target.closest('button');if(!b)return;page=b.dataset.page;
-  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
-  $('pageOpen').classList.toggle('hidden',page!=='open');
-  $('pageDrink').classList.toggle('hidden',page!=='drink');
-  document.getElementById('pageDist').classList.toggle('hidden',page!=='dist');
-  for(const id of ['tools','sortSeg','locBtn'])$(id).classList.toggle('hidden',page==='dist');
-  render();
+const PAGES=['open','drink','dist'];
+const mainOf=p=>$({open:'pageOpen',drink:'pageDrink',dist:'pageDist'}[p]);
+// 換頁；from：滑動換頁時新內容從哪一邊進來（1 右邊、-1 左邊），點選單則是淡入
+function goPage(name,from=0){
+  const same=page===name;page=name;
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.page===page));
+  for(const p of PAGES)mainOf(p).classList.toggle('hidden',p!==page);
+  $('tools').classList.toggle('hidden',page==='dist'); // 分類按鈕只有能吃、能喝用
   window.scrollTo(0,0);
-};
+  if(same)render();
+  else if(!from)enter();
+  else{
+    rvSeen=0;render();document.querySelector('nav').classList.remove('hide');
+    if(!calm())mainOf(page).animate([{opacity:0,translate:from*35+'% 0'},{opacity:1,translate:'0 0'}],{duration:280,easing:EASE});
+  }
+}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)goPage(b.dataset.page)};
+// 左右滑動換頁：內容跟著手指走，滑超過四分之一或快速一撥就換頁，不然彈回去。
+// 不處理：分類按鈕那排（自己會左右捲）、輸入框、對話框、螢幕最邊緣（留給 iPhone 的返回手勢）
+let swipe=null, turning=false;
+document.body.addEventListener('touchstart',e=>{
+  if(swipe?.on)swipeEnd(e); // 第二根手指放上來就取消
+  swipe=null;
+  const p=e.touches[0];
+  if(turning||e.touches.length>1||p.clientX<24||p.clientX>innerWidth-24||e.target.closest('.chips,input,textarea,dialog'))return;
+  swipe={x:p.clientX,y:p.clientY,on:false,d:0,v:0,lx:p.clientX,t0:e.timeStamp,el:mainOf(page)};
+},{passive:true});
+document.body.addEventListener('touchmove',e=>{
+  const w=swipe;if(!w)return;
+  const p=e.touches[0], dx=p.clientX-w.x, dy=p.clientY-w.y;
+  if(!w.on){
+    if(Math.hypot(dx,dy)<8)return;
+    if(Math.abs(dx)<Math.abs(dy)*1.3||!e.cancelable){swipe=null;return} // 上下捲動
+    w.on=true;
+  }
+  e.preventDefault();
+  if(p.clientX!==w.lx){w.v=p.clientX-w.lx;w.lx=p.clientX} // 最後往哪個方向動；往回拉就不算
+  w.d=dx;
+  const edge=!PAGES[PAGES.indexOf(page)+(dx<0?1:-1)]; // 最旁邊的頁面再過去沒有了，只能拉動一點點
+  if(!calm())w.el.style.translate=(edge?dx*.2:dx)+'px 0';
+},{passive:false});
+function swipeEnd(e){
+  const w=swipe;swipe=null;if(!w?.on)return;
+  const dir=w.d<0?1:-1, next=PAGES[PAGES.indexOf(page)+dir];
+  const flick=e.timeStamp-w.t0<300&&Math.abs(w.d)>40&&w.v*w.d>0;
+  const at=w.el.style.translate||'0 0', go=e.type==='touchend'&&next&&(Math.abs(w.d)>innerWidth/4||flick);
+  w.el.style.translate='';
+  if(calm()){if(go)goPage(next,dir);return}
+  if(!go){w.el.animate([{translate:at},{translate:'0 0'}],{duration:280,easing:EASE});return}
+  turning=true;
+  const an=w.el.animate([{translate:at,opacity:1},{translate:-dir*100+'% 0',opacity:0}],{duration:130,easing:'ease-in',fill:'forwards'});
+  an.onfinish=()=>{turning=false;goPage(next,dir);an.cancel()};
+}
+document.body.addEventListener('touchend',swipeEnd);document.body.addEventListener('touchcancel',swipeEnd);
 let loveTimer=null;
 document.body.addEventListener('click',e=>{
   const mo=e.target.closest('[data-more]');
-  if(mo){const id=mo.dataset.more;moreOpen.has(id)?moreOpen.delete(id):moreOpen.add(id);lsSet(MOREKEY,[...moreOpen]);clampItems(mo.closest('.card'));return}
+  if(mo){const id=mo.dataset.more;moreOpen.has(id)?moreOpen.delete(id):moreOpen.add(id);lsSet(MOREKEY,[...moreOpen]);
+    const el=mo.previousElementSibling, from=el.offsetHeight;clampItems(mo.closest('.card'));slideH(el,from,el.offsetHeight);return}
   const fa=e.target.closest('[data-foldall]'), fo=e.target.closest('[data-fold]');
   if(fa||fo){
     if(fa){if(fa.dataset.foldall)JSON.parse(fa.dataset.foldall).forEach(k=>opened.add(k));else e.target.closest('main').querySelectorAll('[data-fold]').forEach(x=>opened.delete(x.dataset.fold))}
-    else{const k=fo.dataset.fold;opened.has(k)?opened.delete(k):opened.add(k)}
-    lsSet(FOLDKEY,[...opened]);render();return;
+    else{toggleFold(fo.dataset.fold);return}
+    lsSet(FOLDKEY,[...opened]);render();fadeIn($('distList'));return;
   }
   if(e.target.closest('[data-pick]')){pickedId=null;pickOne();return}
   const lv=e.target.closest('[data-love]');
@@ -777,7 +905,8 @@ document.body.addEventListener('click',e=>{
     // 先只改這張卡片，停手 1.5 秒才重新排列，連點時卡片才不會跑掉
     document.querySelectorAll('[data-love]').forEach(b=>{if(b.dataset.love!==s.id)return;
       b.innerHTML=stars(s.love);b.setAttribute('aria-label',loveText(s.love));
-      const c=b.closest('.card');c.classList.remove('top','want');if(loveCls(s.love))c.classList.add(loveCls(s.love).trim())});
+      const c=b.closest('.card');c.classList.remove('top','want');if(loveCls(s.love))c.classList.add(loveCls(s.love).trim());
+      if(!calm())b.querySelectorAll(s.love?'.on,.want':'.st').forEach(x=>x.animate({scale:[.6,1.25,1]},{duration:280,easing:'ease-out'}))});
     clearTimeout(loveTimer);loveTimer=setTimeout(render,1500);
     return;
   }
@@ -789,7 +918,7 @@ document.body.addEventListener('click',e=>{
 
 // ---- 新增（貼網址）
 const addDlg=document.getElementById('addDlg');
-document.getElementById('addBtn').onclick=()=>{$('addForm').reset();$('aErr').classList.add('hidden');addDlg.showModal();addDlg.scrollTop=0};
+document.getElementById('addBtn').onclick=()=>{$('addForm').reset();$('aErr').classList.add('hidden');openSheet(addDlg)};
 document.getElementById('aUrl').addEventListener('input',e=>{
   const p=parseShare(e.target.value);
   if(p.name&&!document.getElementById('aName').value)document.getElementById('aName').value=p.name;
@@ -813,7 +942,7 @@ $('addForm').addEventListener('submit',e=>{
   const name=document.getElementById('aName').value.trim()||p.name||'新店家';
   if(!p.url&&!$('aName').value.trim()){$('aErr').classList.remove('hidden');return}
   state.stores.push({id:'u'+Date.now(),name,cat:'待補資料',items:$('aItems').value.trim(),love:0,lat:null,lng:null,map:p.url,hours:Array(7).fill(''),note:'營業時間、位置、電話待補',todo:true});
-  addDlg.close();
+  closeSheet(addDlg);
   save();render();
   $('dbHint').classList.remove('hidden');
   $('dbHint').textContent=`已新增「${name}」，放在最下面「待補資料與已刪除的店」。跟 Claude 說「更新我的新增店家」就會幫你補資料。`;
@@ -903,74 +1032,74 @@ function openEdit(id){
   setCups(drinksOf(s));showTaste();
   document.getElementById('fHours').innerHTML=[1,2,3,4,5,6,0].map(i=>`<span>週${DAYS[i]}</span><input data-day="${i}" aria-label="週${DAYS[i]}營業時間" value="${esc(s.hours[i])}"><div class="err hidden" data-err="${i}"></div>`).join('');
   $('fOk').checked=false;$('fOkRow').classList.toggle('hidden',!s.est?.length);
-  showEdit();dlg.scrollTop=0;editBefore=editValues();
+  openSheet(dlg);editBefore=editValues();
   // 一打開就停在「我的最愛」：飲料停在最後那格空的，吃的停在文字最後面
   const fav=$('fDrink').classList.contains('hidden')?$('fItems'):$('cup'+cupOn);
   fav.focus({preventScroll:true});fav.setSelectionRange(fav.value.length,fav.value.length);
 }
-// 點修改頁外面的空白處就關閉；有改過還沒存的話先問
-let editBefore='', downOutside=false;
 const editValues=()=>JSON.stringify([...$('editForm').querySelectorAll('input,select,textarea')].map(x=>x.type==='checkbox'?x.checked:x.value));
-const isOutside=e=>{const b=dlg.getBoundingClientRect();return e.target===dlg&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)};
-dlg.addEventListener('pointerdown',e=>{downOutside=isOutside(e)});
-dlg.addEventListener('click',e=>{
-  if(!downOutside||!isOutside(e))return;
-  leaveEdit();
+let editBefore='';
+// 從下面滑上來的四個頁面共用：打開、關閉、點外面關閉、用手指往下拉關閉
+function openSheet(d){
+  clearTimeout(d.timer);d.style.transform='';
+  if(!d.open)d.showModal();
+  d.scrollTop=0;
+  d.getBoundingClientRect(); // 先算好在畫面下面的位置，才會有滑上來的過程
+  d.classList.add('in');
+}
+function closeSheet(d){
+  if(!d.open)return;
+  if(d.contains(document.activeElement))document.activeElement.blur();
+  d.classList.remove('in','drag');d.style.transform='';
+  clearTimeout(d.timer);d.timer=setTimeout(()=>d.close(),calm()?0:380);
+}
+// 有打過字還沒儲存的話先問
+const unsaved=d=>d===dlg?editValues()!==editBefore:d===addDlg&&['aUrl','aName','aItems'].some(i=>$(i).value.trim());
+const leaveSheet=d=>unsaved(d)?ask('不儲存就關閉？','你剛才填的內容還沒有儲存。','不儲存，關閉',()=>closeSheet(d)):closeSheet(d);
+document.querySelectorAll('.sheet').forEach(d=>{
+  let downOutside=false, pull=null;
+  const isOutside=e=>{const b=d.getBoundingClientRect();return e.target===d&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)};
+  d.addEventListener('pointerdown',e=>{downOutside=isOutside(e)});
+  d.addEventListener('click',e=>{if(downOutside&&isOutside(e))leaveSheet(d)});
+  d.addEventListener('cancel',e=>{if(e.target===d){e.preventDefault();leaveSheet(d)}});
+  d.addEventListener('close',()=>{clearTimeout(d.timer);d.classList.remove('in','drag');d.style.transform=''});
+  // 跟著手指往下拉：拉超過四分之一或快速往下甩就關掉，不然彈回去。內容要先捲到最上面才拉得動
+  d.addEventListener('touchstart',e=>{
+    pull=null;
+    if(e.touches.length>1||!d.classList.contains('in'))return;
+    const top=!!e.target.closest('.dlgtop'), ta=e.target.closest('textarea');
+    if(!top&&(d.scrollTop>0||ta&&ta.scrollHeight>ta.clientHeight+2))return;
+    const p=e.touches[0];pull={x:p.clientX,y:p.clientY,on:false,d:0,v:0,ly:p.clientY,lt:e.timeStamp};
+  },{passive:true});
+  d.addEventListener('touchmove',e=>{
+    if(!pull)return;
+    const p=e.touches[0], dx=p.clientX-pull.x, dy=p.clientY-pull.y;
+    if(!pull.on){
+      if(!dx&&!dy)return;
+      if(dy<=0||Math.abs(dx)>dy||!e.cancelable){pull=null;return}
+      pull.on=true;d.classList.add('drag');
+    }
+    e.preventDefault();
+    const dt=e.timeStamp-pull.lt;
+    if(dt>0){pull.v=(p.clientY-pull.ly)/dt;pull.ly=p.clientY;pull.lt=e.timeStamp}
+    pull.d=Math.max(0,dy);d.style.transform=`translateY(${pull.d}px)`;
+  },{passive:false});
+  const pullEnd=e=>{
+    const p=pull;pull=null;if(!p?.on)return;
+    d.getBoundingClientRect();d.classList.remove('drag');
+    const flick=e.timeStamp-p.lt<80&&p.v>.6&&p.d>30;
+    const go=e.type==='touchend'&&(p.d>d.offsetHeight/4||flick);
+    if(go&&!unsaved(d)){closeSheet(d);return}
+    d.style.transform='';
+    if(go)leaveSheet(d);
+  };
+  d.addEventListener('touchend',pullEnd);d.addEventListener('touchcancel',pullEnd);
 });
-const leaveEdit=()=>editValues()===editBefore?closeEdit():ask('不儲存就關閉？','你剛才改的內容還沒有儲存。','不儲存，關閉',closeEdit);
-dlg.addEventListener('cancel',e=>{if(e.target===dlg){e.preventDefault();leaveEdit()}});
-// 修改頁滑上來、滑下去
-let editTimer=0;
-function showEdit(){
-  clearTimeout(editTimer);dlg.style.transform='';
-  if(!dlg.open)dlg.showModal();
-  dlg.getBoundingClientRect(); // 先算好在畫面下面的位置，才會有滑上來的過程
-  dlg.classList.add('in');
-}
-function closeEdit(){
-  if(!dlg.open)return;
-  document.activeElement?.blur();
-  dlg.classList.remove('in','drag');dlg.style.transform='';
-  clearTimeout(editTimer);
-  editTimer=setTimeout(()=>dlg.close(),matchMedia('(prefers-reduced-motion:reduce)').matches?0:380);
-}
-// 跟著手指往下拉：拉超過四分之一或快速往下甩就關掉，不然彈回去。內容要先捲到最上面才拉得動
-let pull=null;
-dlg.addEventListener('touchstart',e=>{
-  pull=null;
-  if(e.touches.length>1||!dlg.classList.contains('in'))return;
-  const top=!!e.target.closest('.dlgtop'), ta=e.target.closest('textarea');
-  if(!top&&(dlg.scrollTop>0||ta&&ta.scrollHeight>ta.clientHeight+2))return;
-  const p=e.touches[0];pull={x:p.clientX,y:p.clientY,on:false,d:0,v:0,ly:p.clientY,lt:e.timeStamp};
-},{passive:true});
-dlg.addEventListener('touchmove',e=>{
-  if(!pull)return;
-  const p=e.touches[0], dx=p.clientX-pull.x, dy=p.clientY-pull.y;
-  if(!pull.on){
-    if(!dx&&!dy)return;
-    if(dy<=0||Math.abs(dx)>dy||!e.cancelable){pull=null;return}
-    pull.on=true;dlg.classList.add('drag');
-  }
-  e.preventDefault();
-  const dt=e.timeStamp-pull.lt;
-  if(dt>0){pull.v=(p.clientY-pull.ly)/dt;pull.ly=p.clientY;pull.lt=e.timeStamp}
-  pull.d=Math.max(0,dy);dlg.style.transform=`translateY(${pull.d}px)`;
-},{passive:false});
-const pullEnd=e=>{
-  const p=pull;pull=null;if(!p?.on)return;
-  dlg.getBoundingClientRect();dlg.classList.remove('drag');
-  const flick=e.timeStamp-p.lt<80&&p.v>.6&&p.d>30;
-  const go=e.type==='touchend'&&(p.d>dlg.offsetHeight/4||flick);
-  if(go&&editValues()===editBefore){closeEdit();return}
-  dlg.style.transform='';
-  if(go)leaveEdit();
-};
-dlg.addEventListener('touchend',pullEnd);dlg.addEventListener('touchcancel',pullEnd);
 $('delBtn').onclick=()=>{
   const s=state.stores.find(x=>x.id===editingId);if(!s)return;
   ask('確定刪除這家店？',`「${s.name}」會從清單移除。之後可以到全部店家最下面的「已刪除的店」復原。`,'確定刪除',()=>{
     state.stores=state.stores.filter(x=>x!==s);state.deleted.push(s.id);state.trash.push(s);
-    closeEdit();save();render();
+    closeSheet(dlg);save();render();
   });
 };
 $('editForm').addEventListener('submit',e=>{
@@ -994,7 +1123,7 @@ $('editForm').addEventListener('submit',e=>{
     s.items=cupNames();
   }
   if(changedHours||$('fOk').checked){s.hoursEdited=true;s.note='';delete s.est;delete s.special;if(hours.some(Boolean))s.todo=false}
-  closeEdit();save();render();
+  closeSheet(dlg);save();render();
 });
 
 // ---- 已刪除的店
@@ -1006,7 +1135,7 @@ function renderTrash(){
     +`<h2>已刪除的店 <span class="cnt">${state.trash.length}</span>${state.trash.length?'<button class="btn danger sm" data-purge>全部永久刪除</button>':''}</h2>`
     +(state.trash.map(s=>`<div class="trash"><div class="tn">${esc(s.name)}</div><button class="btn" data-restore="${esc(s.id)}">復原</button></div>`).join('')||'<div class="hint">沒有已刪除的店。</div>');
 }
-$('trashBtn').onclick=()=>{renderTrash();$('trashDlg').showModal()};
+$('trashBtn').onclick=()=>{renderTrash();openSheet($('trashDlg'))};
 $('trashList').onclick=e=>{
   if(e.target.closest('[data-purge]')){
     const n=state.trash.length;
@@ -1021,7 +1150,7 @@ $('trashList').onclick=e=>{
   if(dt){const s=state.stores.find(x=>x.id===dt.dataset.deltodo);if(!s)return;
     state.stores=state.stores.filter(x=>x!==s);state.deleted.push(s.id);state.trash.unshift(s);save();render();renderTrash();return}
   const et=e.target.closest('[data-edittodo]');
-  if(et){$('trashDlg').close();openEdit(et.dataset.edittodo);return}
+  if(et){closeSheet($('trashDlg'));openEdit(et.dataset.edittodo);return}
   const b=e.target.closest('[data-restore]');if(!b)return;
   const s=state.trash.find(x=>x.id===b.dataset.restore);
   state.trash=state.trash.filter(x=>x!==s);state.deleted=state.deleted.filter(id=>id!==s.id);
@@ -1172,7 +1301,7 @@ $('bkNow').onclick=()=>{if(bkState==='stop')bkSet('');bkSync()};
 $('bkOff').onclick=()=>ask('關閉備份與同步？','這台裝置會刪掉金鑰，之後的修改不再上傳，也不會收到其他裝置的修改。GitHub 上的備份會留著。','確定關閉',()=>{
   clearTimeout(bkTimer);bk=null;localStorage.removeItem(BKKEY);bkSet('');
 });
-$('bkBtn').onclick=$('bkWarn').onclick=()=>{if(bkState==='')bkMsg='';bkRender();$('bkDlg').showModal()};
+$('bkBtn').onclick=$('bkWarn').onclick=()=>{if(bkState==='')bkMsg='';bkRender();openSheet($('bkDlg'))};
 window.addEventListener('online',()=>bkSync());
 setInterval(()=>{if(!document.hidden)bkSync()},60000); // 開著的時候每分鐘看一次別台的修改
 
