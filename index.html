@@ -375,7 +375,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 
 <script>
 // 網頁版本：每次改版都要加大，開著舊版的裝置才會自動更新
-const VER=2026122615;
+const VER=2026122616;
 const KEY='eatnow-v1', POSKEY='eatnow-pos', SORTKEY='eatnow-sort2';
 const DAYS=['日','一','二','三','四','五','六'];
 const CAT_ORDER=['早餐','飯類','麵食','小吃','異國料理','速食','火鍋麻辣','健康餐','甜點','宵夜','手搖飲','紅茶冰','果汁冰飲','待補資料'];
@@ -494,7 +494,7 @@ function mapUrl(s){return s.map||`https://www.google.com/maps/search/?api=1&quer
 // love：0 沒標、1～2 喜愛程度、3 想吃的店（一顆綠色星星）
 const starSvg=c=>`<svg class="st${c}" aria-hidden="true"><use href="#i-star"/></svg>`;
 const stars=n=>n===3?starSvg(' want'):[1,2].map(i=>starSvg(i<=n?' on':'')).join('');
-const loveCls=n=>n===3?' want':n?' top':'';
+const loveCls=n=>n===3?' want':n===2?' top':'';
 const loveText=n=>(n===3?'想吃的店':n?`喜愛程度 ${n} 顆星`:'還沒標星星')+'，點一下切換';
 const telHref=t=>'tel:'+String(t).replace(/[^\d+*#,;]/g,'');
 // 展開中的分類（預設全部收合），記在手機裡
@@ -751,7 +751,7 @@ document.body.addEventListener('click',e=>{
     // 先只改這張卡片，停手 1.5 秒才重新排列，連點時卡片才不會跑掉
     document.querySelectorAll('[data-love]').forEach(b=>{if(b.dataset.love!==s.id)return;
       b.innerHTML=stars(s.love);b.setAttribute('aria-label',loveText(s.love));
-      const c=b.closest('.card');c.classList.remove('top','want');if(s.love)c.classList.add(loveCls(s.love).trim())});
+      const c=b.closest('.card');c.classList.remove('top','want');if(loveCls(s.love))c.classList.add(loveCls(s.love).trim())});
     clearTimeout(loveTimer);loveTimer=setTimeout(render,1500);
     return;
   }
