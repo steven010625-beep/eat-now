@@ -97,7 +97,7 @@ button.group:active,button.cat:active,.toolitem:active,.bkwarn:active,.dlgtop .b
 .badge{font-size:12px;padding:3px 7px;border-radius:4px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
 .b-open{color:var(--ok);padding:3px 0;gap:6px}
 .b-open::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
-.b-close{background:var(--warn-soft);color:var(--warn)}
+.b-close{color:var(--warn);padding:3px 0}
 .b-soon,.b-shut{background:#2c2c2f;color:var(--sub)}
 .b-shut{font-weight:500}
 .b-todo{background:var(--accent-soft);color:var(--accent)}
@@ -434,7 +434,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 
 <script>
 // 網頁版本：每次改版都要加大，開著舊版的裝置才會自動更新
-const VER=2026122802;
+const VER=2026122803;
 const KEY='eatnow-v1', POSKEY='eatnow-pos', SORTKEY='eatnow-sort2';
 const DAYS=['日','一','二','三','四','五','六'];
 const CAT_ORDER=['早餐','飯類','麵食','小吃','異國料理','速食','火鍋麻辣','健康餐','甜點','宵夜','手搖飲','紅茶冰','果汁冰飲','待補資料'];
