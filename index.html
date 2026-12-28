@@ -434,7 +434,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 
 <script>
 // 網頁版本：每次改版都要加大，開著舊版的裝置才會自動更新
-const VER=2026122803;
+const VER=2026122804;
 const KEY='eatnow-v1', POSKEY='eatnow-pos', SORTKEY='eatnow-sort2';
 const DAYS=['日','一','二','三','四','五','六'];
 const CAT_ORDER=['早餐','飯類','麵食','小吃','異國料理','速食','火鍋麻辣','健康餐','甜點','宵夜','手搖飲','紅茶冰','果汁冰飲','待補資料'];
@@ -632,7 +632,12 @@ function card(s,st,{soon=false,showCat=false}={}){
 const pick={open:{g:'',c:''},drink:{g:'飲料',c:''}};
 // 喜愛優先：想吃的店（綠星）最前，再來星星多的在前，一樣多就近的在前；還沒開的店永遠排最後
 // 想吃的店（綠星）不管選哪一種都排最前面，不看公里數
-const byMode=(a,b)=>((b.love===3)-(a.love===3))||(sortMode==='love'?(b.love||0)-(a.love||0):0)||byDist(a,b); // 三頁共用的「喜愛／距離」
+// 剛點過星星的店先照原本的星星排，最後一次點完 4 秒才換位置；期間同步、定位等重畫也不會讓它跑掉
+const LOVE_HOLD=4000, held=new Map();
+let loveTimer=null;
+const rankLove=s=>held.has(s.id)?held.get(s.id):s.love||0;
+const dropHold=()=>{clearTimeout(loveTimer);held.clear()};
+const byMode=(a,b)=>((rankLove(b)===3)-(rankLove(a)===3))||(sortMode==='love'?rankLove(b)-rankLove(a):0)||byDist(a,b); // 三頁共用的「喜愛／距離」
 const listSort=(x,y)=>(x.soon-y.soon)||byMode(x.s,y.s);
 const drawBtn=()=>pickList.length>1?`<button class="draw" data-pick>${icon('dice')}抽籤</button>`:'';
 function chipRow(level,names,cur,n,cls='',lead=''){
@@ -643,7 +648,7 @@ function renderOpen(name){
   for(const s of state.stores){
     if(s.todo||isDrink(s)!==drink)continue;
     const st=status(s,d);
-    const soon=!st.open&&(s.love||0)>0&&st.openIn!=null&&st.openIn<=60;
+    const soon=!st.open&&rankLove(s)>0&&st.openIn!=null&&st.openIn<=60;
     if(st.open||soon)rows.push({s,st,soon});
   }
   const uniq=(l,f,sort)=>[...new Set(l.map(x=>f(x.s)))].sort(sort);
@@ -752,7 +757,7 @@ function armCards(){
   for(const c of below){c.dataset.rv='';rvIO.observe(c)}
 }
 // 換頁、換分類：內容淡入，並重新計算哪些卡片還沒看過
-function enter(){rvSeen=0;render();fadeIn(document.querySelector('main:not(.hidden)'))}
+function enter(){dropHold();rvSeen=0;render();fadeIn(document.querySelector('main:not(.hidden)'))}
 // 分類展開、收合：收合要先播完再重畫
 const bodyOf=k=>[...document.querySelectorAll('#distList [data-body]')].find(x=>x.dataset.body===k);
 const headOf=k=>[...document.querySelectorAll('#distList [data-fold]')].find(x=>x.dataset.fold===k);
@@ -811,7 +816,7 @@ function locate(manual){
 document.getElementById('locBtn').onclick=()=>locate(true);
 
 // ---- 排列
-$('sortSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;sortMode=b.dataset.sort;lsSet(SORTKEY,sortMode);render()};
+$('sortSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;sortMode=b.dataset.sort;lsSet(SORTKEY,sortMode);dropHold();render()};
 $('chips').onclick=e=>{
   const b=e.target.closest('[data-chip]');if(!b)return;
   const p=pick[page];p[b.dataset.chip]=b.dataset.v;if(b.dataset.chip==='g')p.c='';
@@ -903,7 +908,6 @@ function swipeEnd(e){
   an.onfinish=()=>{turning=false;goPage(next,dir);an.cancel()};
 }
 document.body.addEventListener('touchend',swipeEnd);document.body.addEventListener('touchcancel',swipeEnd);
-let loveTimer=null;
 document.body.addEventListener('click',e=>{
   const mo=e.target.closest('[data-more]');
   if(mo){const id=mo.dataset.more;moreOpen.has(id)?moreOpen.delete(id):moreOpen.add(id);lsSet(MOREKEY,[...moreOpen]);
@@ -917,13 +921,13 @@ document.body.addEventListener('click',e=>{
   if(e.target.closest('[data-pick]')){pickedId=null;pickOne();return}
   const lv=e.target.closest('[data-love]');
   if(lv){
-    const s=state.stores.find(x=>x.id===lv.dataset.love);s.love=((s.love||0)+1)%4;save();
-    // 先只改這張卡片，停手 1.5 秒才重新排列，連點時卡片才不會跑掉
+    const s=state.stores.find(x=>x.id===lv.dataset.love);if(!held.has(s.id))held.set(s.id,s.love||0);s.love=((s.love||0)+1)%4;save();
+    // 先只改這張卡片，停手 4 秒才重新排列，連點時卡片才不會跑掉
     document.querySelectorAll('[data-love]').forEach(b=>{if(b.dataset.love!==s.id)return;
       b.innerHTML=stars(s.love);b.setAttribute('aria-label',loveText(s.love));
       const c=b.closest('.card');c.classList.remove('top','want');if(loveCls(s.love))c.classList.add(loveCls(s.love).trim());
       if(!calm())b.querySelectorAll(s.love?'.on,.want':'.st').forEach(x=>x.animate({scale:[.6,1.25,1]},{duration:280,easing:'ease-out'}))});
-    clearTimeout(loveTimer);loveTimer=setTimeout(render,1500);
+    clearTimeout(loveTimer);loveTimer=setTimeout(()=>{dropHold();render()},LOVE_HOLD);
     return;
   }
   const del=e.target.closest('[data-del]');
