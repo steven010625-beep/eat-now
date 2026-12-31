@@ -2422,5 +2422,74 @@
   "note": "",
   "tel": "03 322 0058",
   "src": "https://maps.app.goo.gl/XC6jbR3K9xvvV5vcA"
+ },
+ {
+  "id": "u1798560009901",
+  "name": "現撈肉羹麵線 - 南崁店",
+  "cat": "麵食",
+  "cat2": "主食",
+  "items": "",
+  "lat": 25.048635,
+  "lng": 121.293346,
+  "map": "https://www.google.com/maps/place/data=!4m2!3m1!1s0x3442a076383d3213:0x657e625f53102ed0",
+  "ftid": "0x3442a076383d3213:0x657e625f53102ed0",
+  "hours": [
+   "07:00-01:00",
+   "休息",
+   "07:00-01:00",
+   "07:00-01:00",
+   "07:00-01:00",
+   "07:00-01:00",
+   "07:00-01:00"
+  ],
+  "note": "",
+  "tel": "",
+  "src": "https://maps.app.goo.gl/GrcpXKTrB1f33iYJ9?g_st=ic"
+ },
+ {
+  "id": "u1798569442974",
+  "name": "石一籠（蘆竹南竹店）",
+  "cat": "小吃",
+  "cat2": "點心",
+  "items": "",
+  "lat": 25.045596,
+  "lng": 121.28898,
+  "map": "https://www.google.com/maps/place/data=!4m2!3m1!1s0x34681fdefcef9bbd:0x22c4aa5a64ece843",
+  "ftid": "0x34681fdefcef9bbd:0x22c4aa5a64ece843",
+  "hours": [
+   "24 小時",
+   "24 小時",
+   "24 小時",
+   "24 小時",
+   "24 小時",
+   "24 小時",
+   "24 小時"
+  ],
+  "note": "",
+  "tel": "03 222 8356",
+  "src": "https://maps.app.goo.gl/rT49xskQEDVtoJkk7"
+ },
+ {
+  "id": "u1798658750240",
+  "name": "台北永和豆漿大王 蘆竹南崁店",
+  "cat": "早餐",
+  "cat2": "早餐",
+  "items": "",
+  "lat": 25.045253,
+  "lng": 121.296355,
+  "map": "https://www.google.com/maps/place/data=!4m2!3m1!1s0x34681fbd64ea7da7:0x75946374f934315e",
+  "ftid": "0x34681fbd64ea7da7:0x75946374f934315e",
+  "hours": [
+   "17:00-11:30",
+   "17:00-10:30",
+   "17:00-10:30",
+   "17:00-10:30",
+   "17:00-10:30",
+   "17:00-10:30",
+   "17:00-11:30"
+  ],
+  "note": "",
+  "tel": "03 222 5880",
+  "src": "https://maps.app.goo.gl/o2aaQbxXza8qotm76?g_st=ic"
  }
 ]
