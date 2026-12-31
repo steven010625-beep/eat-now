@@ -434,7 +434,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 
 <script>
 // 網頁版本：每次改版都要加大，開著舊版的裝置才會自動更新
-const VER=2026122804;
+const VER=2026123101;
 const KEY='eatnow-v1', POSKEY='eatnow-pos', SORTKEY='eatnow-sort2';
 const DAYS=['日','一','二','三','四','五','六'];
 const CAT_ORDER=['早餐','飯類','麵食','小吃','異國料理','速食','火鍋麻辣','健康餐','甜點','宵夜','手搖飲','紅茶冰','果汁冰飲','待補資料'];
@@ -489,6 +489,8 @@ function hm(x){x=((x%1440)+1440)%1440;return `${String(Math.floor(x/60)).padStar
 function status(s,d){
   const m=d.getHours()*60+d.getMinutes();
   const today=hoursOn(s,d,0), yest=hoursOn(s,d,-1), tom=hoursOn(s,d,1);
+  // 整天營業：隔天也從 0 點開就不會打烊（隔天沒開才照常倒數）
+  if(today.some(([a,b])=>a===0&&b===1440)&&tom.some(([a])=>a===0)) return {open:true,allDay:true,closeIn:Infinity,until:1440};
   for(const [a,b] of today) if(m>=a&&m<b) return {open:true,closeIn:b-m,until:b};
   for(const [a,b] of yest) if(b>1440&&m<b-1440) return {open:true,closeIn:b-1440-m,until:b-1440};
   let openIn=null;
@@ -606,6 +608,7 @@ const drinkLines=s=>drinksOf(s).map(t=>`<div>${esc(t)}</div>`).join('');
 function card(s,st,{soon=false,showCat=false}={}){
   let badge='';
   if(s.todo) badge=`<span class="badge b-todo">待補資料</span>`;
+  else if(st.allDay) badge=`<span class="badge b-open">24 小時營業</span>`;
   else if(st.open) badge=st.closeIn<=60?`<span class="badge b-close">${icon('warn','s')}再 ${st.closeIn} 分鐘打烊</span>`:`<span class="badge b-open">營業中・到 ${hm(st.until)}</span>`;
   else if(soon) badge=`<span class="badge b-soon">再 ${fmt(st.openIn)}就開了</span>`;
   else badge=`<span class="badge b-shut">${st.openIn!=null&&st.openIn<1440?`休息中・${fmt(st.openIn)}後開`:'休息中'}</span>`;
