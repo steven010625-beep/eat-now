@@ -121,7 +121,8 @@ def place(cdp):
     info = cdp.js(READ_PLACE)
     hours, est, notes = [''] * 7, [], []
     seen = set()
-    for d in info['days']:
+    # 有外送、自取等時段的店會有好幾組（每組 8 筆），門市時間是最後一組
+    for d in info['days'][-8:]:
         i = DAY_IDX[d['day']]
         if i in seen:
             continue
@@ -130,7 +131,7 @@ def place(cdp):
         if d['extra']:  # 這天是節日：Google 顯示的可能是特殊時間
             row = next((r for r in info['rows'] if r[0].startswith(d['day'])), None)
             label = row[0] if row else d['day']
-            special = row and len(row) > 1 and '可能不同' not in row[1]
+            special = '可能有所不同' not in d['extra']  # 有這句話代表只是提醒，不是特殊時間
             if special:
                 est.append(i)
                 notes.append(f'{label} 是節日特殊時間')
